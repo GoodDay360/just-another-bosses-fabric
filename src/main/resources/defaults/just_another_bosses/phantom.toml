@@ -1,0 +1,161 @@
+# Night Phantom. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 25 takes 25
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 25
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Extra armor below a share of health (0 for none: the body's base_armor is the stat).
+armor_below_health = 0
+armor = 0
+armor_toughness = 0
+# The opening after a signature attack, in seconds.
+recovery_seconds = 1.5
+# The first mini-boss phase's cadence: 1.0 is as set, lower is slower.
+phase1_rate = 0.75
+# Below half health: faster (higher is faster).
+enraged_rate = 1.25
+
+[body]
+# Its hide beneath any gear, and its own blow between signature attacks.
+base_armor = 4
+base_toughness = 1
+knockback_resistance = 0.3
+melee_damage = 8
+
+[spawn]
+# Chance a world-spawned mob of this kind becomes the boss (0 to 1).
+chance = 0
+# true: only world spawning counts; false: pearls and the like too.
+natural_only = false
+
+[transition]
+# Extra random ticks added to a mini-boss phase's delay_seconds.
+jitter_seconds = 2
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Night Phantom"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "blue"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "I hunted the sleepless until I forgot what sleep was."
+death_line = "The sky is light again|I cannot rest while the Rift holds my sky."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_blue"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Night Phantom: The Sleepless Sky"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "purple"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift gave me a sky with no dawn, and it is opening wider."
+death_line = "The night ends, and I can finally close my eyes."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_blue"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 6
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The sleepless sky returns"
+
+[shadow_dive]
+# The Sky Ambush: the Phantom vanishes; its shadow slides toward the prey at shadow_speed blocks
+# a second, locks, then the Phantom dives onto the marked circle (physical: a raised shield
+# blocks it). Below half health it dives twice.
+range = 44.0
+radius = 3.8
+damage = 15.0
+edge_share = 0.4
+shadow_speed = 6.2
+fuse_seconds = 1.35
+# Seconds it hovers low after a dive (in reach: hit it there to knock it down).
+hover_seconds = 0.75
+
+[sleepless_stare]
+# The Phantom drops low and stares. The drawn ring is its gaze reach: when the lock ends, anyone
+# inside it who is looking at the Phantom (within gaze_cone_degrees, clear line of sight) takes
+# soul damage and is blinded. Look away, leave the ring, or strike it while it hovers low (a hit
+# knocks it down and cancels the stare). Below half health it stares twice.
+range = 44.0
+gaze_range = 14.0
+gaze_cone_degrees = 55.0
+damage = 11.0
+blind_seconds = 4.0
+windup_seconds = 1.35
+hover_seconds = 0.9
+
+[night_echo]
+# Marked circles open around the prey (one follows them; the others flank it, and one more sits
+# behind it below half health). The Phantom and its echoes dive onto all of them together.
+# Physical (a raised shield blocks a dive). The Phantom hovers low afterwards, open to a knock.
+range = 44.0
+radius = 3.0
+damage = 11.5
+edge_share = 0.5
+windup_seconds = 1.25
+hover_seconds = 0.6
+offset = 4.0
+
+[perch]
+# The bait: it hovers low and open for perch_seconds. Hit it there and it is knocked down and the
+# rest is cancelled. Left alone it shrieks (radius, physical damage) and follows with a quick dive
+# (dive_radius, physical damage; a raised shield blocks both). Below half health it perches less.
+range = 44.0
+radius = 3.8
+damage = 10.0
+dive_radius = 3.4
+dive_damage = 13.0
+perch_seconds = 2.3
+hover_seconds = 0.5
+dive_fuse_seconds = 1.05
+
+[wing_gale]
+# A low gather, then a gust in the band between inner_radius (safe centre) and outer_radius,
+# broken by one safe gap of gap_degrees: physical damage, flung outward (a raised shield facing
+# the Phantom blocks it). Hitting the Phantom while it gathers knocks it down and cancels the
+# gust.
+range = 44.0
+inner_radius = 2.6
+outer_radius = 7.2
+gap_degrees = 90.0
+damage = 12.0
+windup_seconds = 1.25

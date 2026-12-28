@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,6 +12,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AbstractContainerMenuMixin {
 	@Inject(method = "removed", at = @At("HEAD"))
 	private void jab$removed(Player player, CallbackInfo ci) {
-		HorizonHost.onMenuClosed(player, ((AbstractContainerMenu) (Object) this).containerId);
+		BossEngine.onMenuClosed(player, ((AbstractContainerMenu) (Object) this).containerId);
 	}
 }

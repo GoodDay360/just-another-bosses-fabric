@@ -1,0 +1,135 @@
+# The Devouring Slime, a slime that kept everything it ate. Saved changes apply within
+# a second.
+# Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 20 takes 20
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 20
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Armor it puts on below this share of its health (0 to 1; 0 for none), and sheds if it heals
+# back above: armor points and toughness added to its own.
+armor_below_health = 0.5
+armor = 12
+armor_toughness = 6
+# Its melee blow, when it lands one with its own body.
+melee_damage = 13
+# Its whole armor and toughness, gear included: the gear's own values are taken out
+# before the base is set, so they never count twice.
+base_armor = 4
+base_toughness = 2
+knockback_resistance = 0.3
+# Seconds it stands open after an attack: the window to punish it.
+recovery_seconds = 1.1
+# Whether fire and lava cannot burn it.
+fire_resistance = false
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Devouring Slime"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "green"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "Everything that touches the ground is mine to keep."
+death_line = "It splits apart, and the Rift pulls it back together."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "green"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Bottomless Hunger"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift spills open where it fell, and it eats what comes out."
+death_line = "What it swallowed is finally free."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "green"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Bottomless Hunger"
+
+[slime]
+# Its real max health, kept low enough that a slime's death cannot split it.
+max_health = 20.0
+
+[devour]
+# Devour: slime morsels it eats are stacks; it grows and hits harder with each.
+max_stacks = 5
+# Scale added per stack, and damage multiplier added per stack (0.06 = +6% a stack).
+growth_per_stack = 0.07
+damage_per_stack = 0.06
+# Seconds a morsel lasts before spoiling, and how close it must be to eat one.
+morsel_seconds = 12.0
+eat_radius = 2.0
+[body_slam]
+# A leap and slam onto the marked circle; leaves slime morsels for the Slime to eat.
+range = 30.0
+damage = 16.0
+radius = 5.4
+weight = 1.0
+[absorb_pull]
+# A marked ring; everything in it is dragged toward the Slime (no damage).
+range = 30.0
+radius = 11.0
+pull_seconds = 0.8
+weight = 1.0
+[mire]
+# A sticky patch bursts (Soul), then slows whoever stands in it (no damage) and hides a morsel.
+range = 28.0
+damage = 8.0
+radius = 5.5
+seconds = 5.0
+weight = 1.0
+[slime_wave]
+# A broad wave bursts forward in an arc in front of it (physical, blockable): stand behind it
+# or out of the wedge. Radius is in blocks, half-angle either side of the line it faces.
+range = 28.0
+radius = 5.5
+half_angle_degrees = 75
+damage = 12.0
+weight = 1.0
+[split]
+# Below half health: how many small slimes it splits off, and the rest before it can again.
+count = 3
+cooldown_seconds = 15.0
+weight = 1.0

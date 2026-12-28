@@ -1,0 +1,142 @@
+# The Wrathful Dead. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 25 takes 25
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 25
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Extra armor below this share of its health (0 to 1; 0 for none), and its toughness.
+armor_below_health = 0.5
+armor = 10
+armor_toughness = 5
+# Above half health it attacks slower; below, at full rate; at the enraged turn, faster.
+calm_rate = 0.85
+enraged_rate = 1.25
+phase1_rate = 0.75
+# The opening after a signature attack, in seconds.
+recovery_seconds = 1.5
+
+[body]
+# Its hide beneath any gear, its own blow between signature attacks, and knockback resistance.
+base_armor = 3
+base_toughness = 3
+melee_damage = 11.5
+knockback_resistance = 0.6
+
+[transition]
+# Extra random ticks added to a mini-boss phase's delay_seconds.
+jitter_seconds = 2
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Wrathful Dead"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "red"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "I died here long ago. I rose again, and the anger stayed."
+death_line = "Rage does not die so easily."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Unquenched Wrath"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift tears open over the place I fell. The anger comes back — unquenched."
+death_line = "I have carried this anger long enough. Let it end with me."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Unquenched Wrath"
+
+[wrath_meter]
+# Every hit a player lands on him adds `rage_per_hit`; at `max_rage` (75% of it in his second
+# wind) his next move is Wrath Unbound and the meter resets to zero.
+max_rage = 10.0
+rage_per_hit = 1.0
+
+[reaping_arc]
+# Reaping Arc: a wide physical cleave (half_angle_degrees either side of the aim), sometimes
+# followed by a quick back-swing.
+damage = 15.5
+push = 0.8
+lift = 0.35
+radius = 2.9
+half_angle_degrees = 58.0
+wind_up_ticks = 16
+wind_up_jitter = 5
+
+[butchers_haunt]
+# Spectral golden swords circle him, then dive one by one at marked ground under the prey.
+damage = 10.5
+push = 0.7
+lift = 0.3
+radius = 1.5
+count = 3
+count_low = 4
+aim_ticks = 13
+aim_jitter = 5
+fall_ticks = 7
+spacing_ticks = 7
+settle_ticks = 10
+
+[grave_miasma]
+# Grave Miasma: a lingering soul cloud on a marked circle; pulses damage and Wither while inside.
+damage = 9.5
+radius = 2.8
+cloud_seconds = 2.4
+pulse_ticks = 12
+wither_ticks = 40
+wind_up_ticks = 18
+wind_up_jitter = 5
+
+[wrath_unbound]
+# Wrath Unbound: the meter's eruption. A wide soul blast around him, then Speed and Strength.
+damage = 14.5
+push = 2.0
+lift = 0.6
+radius = 3.0
+wind_up_ticks = 16
+fervor_seconds = 7.0

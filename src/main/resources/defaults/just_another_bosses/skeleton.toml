@@ -1,0 +1,142 @@
+# The Bonewright, a skeleton lord in old diamond armor.
+# Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 25 takes 25
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 25
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# The lord's own hide, beneath the plates.
+base_armor = 10
+base_toughness = 4
+knockback_resistance = 1.0
+# Seconds it stands open after a move: the window to close in and punish it.
+recovery_seconds = 1.25
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Bonewright"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "white"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "Still on Watch|The Rift will not let me rest, so I keep my watch. You will not pass it either."
+death_line = "The Watch Ends|The bow is still. I can put it down at last."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gray"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Bonewright Ascendant"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift splits wide, and every arrow of every watch it ever kept answers the call."
+death_line = "The Watch Is Kept|Then let the quiver empty. I have held the line long enough."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gray"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Bonewright Ascendant"
+
+[endless_quiver]
+# Endless Quiver: an arrow that missed sticks where it landed; break it or it looses itself
+# again along a lane drawn toward the nearest player. As the Bonewright Ascendant (phase 2) the
+# wait is a quarter shorter and 4 more arrows may lie at once.
+refire_seconds = 2.8
+refire_wind_ticks = 12
+refire_damage = 12.0
+# How far a stuck arrow reaches for a target, in blocks.
+refire_range = 10.0
+# How many stuck arrows may lie at once.
+max_arrows = 10
+
+[stuck_volley]
+# Stuck Arrow Volley: a fan of marked circles around the target; arrows that miss stick.
+# Spread and radius in vanilla-humanoid units (x bulk).
+damage = 12.0
+marks = 5
+spread = 2.0
+mark_radius = 1.0
+wind_up_ticks = 18
+wind_up_jitter = 6
+fall_height = 12
+fall_ticks = 10
+
+[bone_shot]
+# Bone Shot: a long, narrow shot down a lane that stops at solid cover. A miss sticks.
+# Length and width in vanilla-humanoid units (x bulk).
+damage = 18.0
+wind_up_ticks = 18
+wind_up_jitter = 6
+length = 6.25
+half_width = 0.40
+flight_ticks = 3
+
+[knockback_shot]
+# Knockback Shot: a wide, heavy shot that shoves whoever it catches far back; a shield holds.
+# Length and width in vanilla-humanoid units (x bulk).
+damage = 10.0
+push = 3.4
+lift = 0.8
+wind_up_ticks = 14
+wind_up_jitter = 5
+length = 11.25
+half_width = 0.70
+flight_ticks = 3
+
+[wheel]
+# Wheel: a spinning wheel of arrow lanes around the archer; stand in the gaps. Second wind turns
+# it a second time, rotated half a gap. Radius and width in vanilla-humanoid units (x bulk).
+damage = 13.0
+second_damage = 11.0
+spokes = 8
+spokes_enraged = 10
+radius = 4.25
+half_width = 0.43
+wind_up_ticks = 22
+wind_up_jitter = 6
+spin_degrees_per_tick = 2.0
+second_beat_ticks = 12
+
+[rite]
+# How many spectral arrows the altar's offering needs.
+offerings = 16

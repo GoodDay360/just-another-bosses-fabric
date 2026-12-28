@@ -1,0 +1,145 @@
+# Crimson Hoglin. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 12 takes 12
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 12
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Extra armor below a share of health (0 for none: the body's base_armor is the stat).
+armor_below_health = 0
+armor = 0
+armor_toughness = 0
+# The opening after a signature attack, in seconds.
+recovery_seconds = 1.5
+# The first mini-boss phase's cadence: 1.0 is as set, lower is slower.
+phase1_rate = 0.75
+# Below half health: faster (higher is faster).
+enraged_rate = 1.25
+
+[body]
+# Its hide beneath any gear, and its own blow between signature attacks.
+base_armor = 9
+base_toughness = 5
+knockback_resistance = 0.9
+melee_damage = 11
+
+[spawn]
+# Chance a world-spawned mob of this kind becomes the boss (0 to 1).
+chance = 0
+# true: only world spawning counts; false: pearls and the like too.
+natural_only = true
+
+[transition]
+# Extra random ticks added to a mini-boss phase's delay_seconds.
+jitter_seconds = 2
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Crimson Hoglin"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "red"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "I led my herd through the Rift, and we came back changed."
+death_line = "The herd runs on|It does not need me to lead it."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Crimson Hoglin: The Blooded Herd"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "purple"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "I led them through the Rift, and now they follow what came back with me."
+death_line = "The herd is free of me, and the road is its own."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The blooded herd answers"
+
+[tusks_shove]
+# Tusks Shove: a broad tusk sweep — light damage, heavy shove; sometimes a second back-swing.
+damage = 10.0
+push = 2.2
+lift = 0.4
+radius = 2.4
+wind_up_ticks = 10
+wind_up_jitter = 5
+
+[stampede_run]
+# Stampede Run: he paws while the lane turns slowly toward you (it cannot turn tightly), then
+# runs the whole lane, building speed. A wall stops him: dazed and open.
+damage = 15.0
+push = 1.2
+lift = 0.4
+wind_up_ticks = 21
+wind_up_jitter = 6
+turn_degrees_per_tick = 4.5
+length = 8.5
+half_width = 1.4
+# Blocks per tick at the start and end of the run (times bulk).
+speed_start = 0.55
+speed_end = 1.15
+daze_ticks = 55
+
+[herd_gore]
+# Herd Gore: three short tusk lanes fan out in front (the centre follows the target, the
+# flanks open at spread_degrees either side). Physical, blockable.
+damage = 16.0
+push = 1.0
+lift = 0.35
+wind_up_ticks = 13
+wind_up_jitter = 5
+length = 3.0
+half_width = 1.1
+spread_degrees = 32.0
+
+[toss]
+# Toss (second wind): a tusk hook that flings everyone in a short lane high into the air.
+damage = 12.0
+push = 0.8
+lift = 1.05
+wind_up_ticks = 17
+wind_up_jitter = 5
+length = 2.5
+half_width = 1.15

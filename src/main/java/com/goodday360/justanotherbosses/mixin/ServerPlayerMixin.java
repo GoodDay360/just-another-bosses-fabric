@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.level.storage.ValueInput;
@@ -18,18 +18,18 @@ public abstract class ServerPlayerMixin {
 		ServerPlayer self = (ServerPlayer) (Object) this;
 		if (transition != null && transition.newLevel() != null
 				&& transition.newLevel().dimension() != self.level().dimension()
-				&& !HorizonHost.onEntityTravel(self, transition.newLevel())) {
+				&& !BossEngine.onEntityTravel(self, transition.newLevel())) {
 			cir.setReturnValue(self);
 		}
 	}
 
 	@Inject(method = "addAdditionalSaveData", at = @At("TAIL"))
 	private void jab$savePersisted(ValueOutput out, CallbackInfo ci) {
-		HorizonHost.savePlayerPersisted((ServerPlayer) (Object) this, out);
+		BossEngine.savePlayerPersisted((ServerPlayer) (Object) this, out);
 	}
 
 	@Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
 	private void jab$loadPersisted(ValueInput in, CallbackInfo ci) {
-		HorizonHost.loadPlayerPersisted((ServerPlayer) (Object) this, in);
+		BossEngine.loadPlayerPersisted((ServerPlayer) (Object) this, in);
 	}
 }

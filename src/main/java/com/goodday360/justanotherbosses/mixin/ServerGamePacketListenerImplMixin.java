@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -16,7 +16,7 @@ public abstract class ServerGamePacketListenerImplMixin {
 		ServerPlayer player = ((ServerGamePacketListenerImpl) (Object) this).player;
 		if (player == null) return;
 		int mode = packet.containerInput().id();
-		if (HorizonHost.onMenuClicked(player, packet.containerId(), packet.slotNum(), packet.buttonNum(), mode)) {
+		if (BossEngine.onMenuClicked(player, packet.containerId(), packet.slotNum(), packet.buttonNum(), mode)) {
 			ci.cancel();
 		}
 	}

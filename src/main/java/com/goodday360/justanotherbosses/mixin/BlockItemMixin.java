@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -16,6 +16,6 @@ public abstract class BlockItemMixin {
 	private void jab$placed(BlockPlaceContext context, BlockState state, CallbackInfoReturnable<Boolean> cir) {
 		if (!cir.getReturnValueZ() || !(context.getLevel() instanceof ServerLevel level)) return;
 		var againstPos = context.getClickedPos().relative(context.getClickedFace().getOpposite());
-		HorizonHost.onEntityPlace(level, context.getPlayer(), context.getClickedPos(), state, level.getBlockState(againstPos));
+		BossEngine.onEntityPlace(level, context.getPlayer(), context.getClickedPos(), state, level.getBlockState(againstPos));
 	}
 }

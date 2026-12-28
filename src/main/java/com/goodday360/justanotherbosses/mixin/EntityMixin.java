@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -13,7 +13,7 @@ public abstract class EntityMixin {
 	private void jab$leave(Entity.RemovalReason reason, CallbackInfo ci) {
 		Entity self = (Entity) (Object) this;
 		if (self.getRemovalReason() == null) {
-			HorizonHost.onEntityLeave(self, reason);
+			BossEngine.onEntityLeave(self, reason);
 		}
 	}
 }

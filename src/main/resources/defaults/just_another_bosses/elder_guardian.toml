@@ -1,0 +1,169 @@
+# Ancient Guardian. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 12 takes 12
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 12
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Extra armor below a share of health (0 for none: the body's base_armor is the stat).
+armor_below_health = 0
+armor = 0
+armor_toughness = 0
+# The opening after a signature attack, in seconds.
+recovery_seconds = 1.5
+# The first mini-boss phase's cadence: 1.0 is as set, lower is slower.
+phase1_rate = 0.75
+# Below half health: faster (higher is faster).
+enraged_rate = 1.25
+
+[body]
+# Its hide beneath any gear, and its own blow between signature attacks.
+base_armor = 11
+base_toughness = 5
+knockback_resistance = 0.8
+melee_damage = 11
+
+[spawn]
+# Chance a world-spawned mob of this kind becomes the boss (0 to 1).
+chance = 0.5
+# true: only world spawning counts; false: pearls and the like too.
+natural_only = false
+
+[transition]
+# Extra random ticks added to a mini-boss phase's delay_seconds.
+jitter_seconds = 2
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Ancient Guardian"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "blue"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 25
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "I have guarded these drowned halls since long before you came."
+death_line = "The deep still calls|You have broken my body, but the deep still needs a keeper."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_aqua"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Ancient Guardian"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "red"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 75
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "I took the Rift's power to keep this watch, and I will keep it."
+death_line = "My watch is over, and the drowned halls can finally rest."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_blue"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 5
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Deep Rises"
+rise_subtitle = "The ancient guardian returns"
+
+[hall_curse]
+# Plants prismarine pylons in a ring around the Elder and channels the curse: while any pylon
+# stands, players in the hall get darkness and mining fatigue. Break every pylon during the
+# channel and the curse lifts at once, the Elder reels (broken_seconds) and the move ends.
+range = 40.0
+pylons = 3
+pylon_ring = 7.5
+plant_ticks = 18
+channel_seconds = 6.5
+hall_radius = 34.0
+curse_darkness_seconds = 3.5
+curse_fatigue_seconds = 2.5
+broken_seconds = 2.0
+
+[beam_cross]
+# Two perpendicular beams crossing at the Elder (length each side, half-width): the strips are
+# the exact hitbox. Soul damage, full at the crossing to edge_share at the arm ends.
+range = 40.0
+length = 17.0
+half_width = 1.4
+damage = 12.0
+edge_share = 0.6
+charge_seconds = 1.1
+
+[tide_push]
+# A circle (radius) charges around the Elder, then bursts outward: physical damage (falloff to
+# edge_share) and a strong shove away from it (a raised shield facing the Elder blocks it). Only
+# the ground beyond the circle is safe.
+range = 40.0
+radius = 11.0
+damage = 11.0
+edge_share = 0.5
+windup_seconds = 1.0
+push = 1.5
+lift = 0.45
+
+[deep_pressure]
+# A huge circle (radius) around the Elder charges, with one safe air pocket (safe_radius) off to
+# one side at safe_distance from the centre: when it closes, everything else inside the big
+# circle takes soul damage. Run out of the big circle or stand in the mint-glowing pocket.
+range = 40.0
+radius = 11.5
+safe_radius = 3.0
+safe_distance = 5.5
+damage = 12.0
+windup_seconds = 1.3
+
+[whirlpool]
+# A placed whirlpool: it pulls players inside toward its centre and pulses soul damage every
+# pulse_seconds for duration_seconds. Step out of the ring.
+range = 40.0
+radius = 5.7
+fuse_seconds = 0.8
+duration_seconds = 3.0
+pulse_seconds = 0.8
+pulse_damage = 3.5
+pull = 0.16
+
+[sweeping_beam]
+# A sector (length, arc_degrees) whose base bearing tracks the prey while charging; then a beam
+# ray sweeps from one edge to the other over sweep_seconds: soul damage on the ray (falloff to
+# edge_share near the far end), each target once per sweep.
+range = 40.0
+length = 17.0
+width = 1.4
+arc_degrees = 165.0
+damage = 11.0
+edge_share = 0.6
+charge_seconds = 0.5
+sweep_seconds = 1.0

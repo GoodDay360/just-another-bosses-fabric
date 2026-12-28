@@ -1,0 +1,131 @@
+# The Silk Widow.
+# Saved changes apply within a second.
+#
+# Stats (easy tuning): health 30 x vanilla, armor 4, toughness 1, size 3.44x.
+# Summon item: minecraft:spider_eye.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 30 takes 30
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 30
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Its hide: armor points, toughness and knockback resistance, added to vanilla's.
+base_armor = 4
+base_toughness = 1
+knockback_resistance = 0.2
+# Seconds between signature attacks above half health and below it (the second is
+# faster: the full kit, at full pressure).
+cadence_rate_above = 0.95
+cadence_rate_below = 1.35
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Silk Widow"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "red"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The dead cannot pass on here, so I keep them in my web."
+death_line = "You cut one thread; the web holds."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Soul-Weaver"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "purple"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift opens, and every soul in my web answers me."
+death_line = "The dead can finally leave my web."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_purple"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Soul-Weaver"
+
+[web_line]
+# She climbs onto the bridge between two anchors; cut a supporting anchor to drop her.
+range = 40.0
+# Damage of the drop from the bridge if the bridge holds.
+damage = 18.0
+# Radius of the marked circle she drops onto.
+radius = 5.4
+weight = 1.1
+
+[web_snare]
+# A web patch bursts, then tightens and roots whoever is still inside (no damage).
+range = 32.0
+damage = 10.0
+radius = 5.8
+# Ticks from the burst until the web snaps shut, and how long it roots (by config default
+# 0.8 s), in seconds.
+tighten_seconds = 0.8
+root_seconds = 1.3
+weight = 1.0
+
+[silk_reel]
+# She lashes a wide silk arc in front of her; whoever it catches is hurt (physical; a raised
+# shield facing her stops it) and dragged toward her. Below half health she reels twice.
+range = 30.0
+radius = 5.4
+damage = 16.0
+# Total angle of the lash, in degrees.
+angle = 150.0
+pull = 0.65
+weight = 1.0
+
+[brood_sac]
+# Below half health: glowing egg sacs land on marks and hatch into cave spiderlings.
+range = 30.0
+radius = 3.8
+count = 3
+# Seconds a sac sits before hatching, and how long its spiderlings last.
+hatch_seconds = 0.7
+spider_seconds = 15.0
+max_adds = 6
+weight = 1.1
+
+[web_burst]
+# Below half health: a ring of silk snaps out around her, shoving away what stands there.
+radius = 9.4
+damage = 13.0
+weight = 1.1

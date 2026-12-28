@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
@@ -16,7 +16,7 @@ public abstract class MobMixin {
 	@Inject(method = "finalizeSpawn", at = @At("HEAD"))
 	private void jab$finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, EntitySpawnReason reason, SpawnGroupData data, CallbackInfoReturnable<SpawnGroupData> cir) {
 		if (reason == EntitySpawnReason.NATURAL) {
-			HorizonHost.markNaturalSpawn((Mob) (Object) this);
+			BossEngine.markNaturalSpawn((Mob) (Object) this);
 		}
 	}
 }

@@ -1,0 +1,116 @@
+# The Last Vindicator, a vindicator still carrying out an order nobody survives to recall.
+# Saved changes apply within a second.
+# Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 25 takes 25
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 25
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Armor it puts on below this share of its health (0 to 1; 0 for none), and sheds if it heals
+# back above: armor points and toughness added to its own.
+armor_below_health = 0.5
+armor = 12
+armor_toughness = 6
+# Its melee blow, when it lands one with its own body.
+melee_damage = 16
+# Its whole armor and toughness, gear included: the gear's own values are taken out
+# before the base is set, so they never count twice.
+base_armor = 16
+base_toughness = 5
+knockback_resistance = 0.4
+# Seconds it stands open after an attack: the window to punish it.
+recovery_seconds = 1.15
+# Whether fire and lava cannot burn it.
+fire_resistance = false
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Last Vindicator"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "red"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The house gave me an order before it fell. I am still carrying it out."
+death_line = "The List is torn, but the order still stands."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Final Verdict"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift writes my name back on the List."
+death_line = "The order is finished, and the last vindicator falls."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Final Verdict"
+
+[cleave]
+# Verdict Cleave: the combo arcs, the overhead lane cut, and the execution's held Verdict cut.
+damage = 14.0
+overhead_damage = 15.0
+verdict_damage = 17.0
+
+[named_mark]
+# The List: seconds a name stays written (until the execution resolves, or it lapses).
+list_seconds = 14.0
+
+[axe_throw]
+# The phantom axe: physical, it ricochets off solid walls along the path drawn as he winds up.
+damage = 15.0
+# How many times it may bounce before flying its last leg and returning.
+bounces = 2
+
+[stance]
+# Executioner's Stance (second wind): held `guard_ticks` ticks. A hit during it answers with the
+# full-turn counter; an untouched stance ends in a held lane cut and a long stumble.
+guard_ticks = 40
+counter_damage = 16.0
+rebuke_damage = 15.0
+
+[rite]
+# How many books and quills the altar's offering needs.
+offerings = 1

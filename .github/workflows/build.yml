@@ -26,15 +26,7 @@ jobs:
           java-version: '25'
           cache: gradle
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
-      - name: Cache cargo
-        uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
-
-      - name: Build mod and native bridge
+      - name: Build mod
         run: |
           chmod +x gradlew
           ./gradlew build --no-daemon

@@ -1,0 +1,148 @@
+# Dune Husk. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 25 takes 25
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 25
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Extra armor below a share of health (0 for none: the body's base_armor is the stat).
+armor_below_health = 0
+armor = 0
+armor_toughness = 0
+# The opening after a signature attack, in seconds.
+recovery_seconds = 1.5
+# The first mini-boss phase's cadence: 1.0 is as set, lower is slower.
+phase1_rate = 0.75
+# Below half health: faster (higher is faster).
+enraged_rate = 1.25
+
+[body]
+# Its hide beneath any gear, and its own blow between signature attacks.
+base_armor = 4
+base_toughness = 2
+knockback_resistance = 0.4
+melee_damage = 10
+
+[spawn]
+# Chance a world-spawned mob of this kind becomes the boss (0 to 1).
+chance = 0
+# true: only world spawning counts; false: pearls and the like too.
+natural_only = true
+
+[transition]
+# Extra random ticks added to a mini-boss phase's delay_seconds.
+jitter_seconds = 2
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Dune Husk"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The desert took everything from me, but it still owes me a debt."
+death_line = "Not yet|The sand has not finished taking its due."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gold"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Dune Husk: The Thirst"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "red"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The desert took my name, but the Rift remembers what I am owed."
+death_line = "The debt is paid, and the desert can have what is left."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gold"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The thirst returns"
+
+[drought]
+# The Drought: every player in the fight has a moisture clock (0 to max). Open air evaporates
+# it slowly; the Husk's blows drain it hard; water and shade refill it.
+max = 100.0
+evaporate_per_second = 2.2
+recover_per_second = 12.0
+# Slowness amplifier while moisture is zero (0 = Slowness I, 1 = Slowness II).
+zero_slowness_amplifier = 1
+# How far from the Husk a player is still under the drought.
+reach = 30.0
+
+[dry_cleave]
+# Dry Cleave: wide sweeps (and an optional overhead lane), each draining moisture on a hit.
+damage = 13.0
+overhead_damage = 16.0
+drain = 26.0
+overhead_drain = 20.0
+
+[withering_grip]
+# Withering Grip: a lane hand that drains moisture and drags whoever it catches into a quick
+# cleave. Miss the grip and there is no follow-up.
+damage = 12.0
+drain = 34.0
+follow_damage = 14.0
+follow_drain = 26.0
+# Push toward the Husk applied to a grabbed victim.
+drag = 1.2
+
+[sand_shroud]
+# Sand Shroud: it becomes a moving vortex of sand (radius in humanoid heights, times bulk) that
+# hunts its prey for `seconds`, turning after them at `speed` blocks per tick (times bulk). Anyone
+# it touches once is struck and drained; the vortex passes on. Outrun it or step out of the ring.
+range = 40.0
+radius = 1.7
+speed = 0.125
+seconds = 3.2
+damage = 13.0
+drain = 20.0
+windup_seconds = 0.85
+
+[sand_tomb]
+# Sand Tomb (second wind): three marked pits that erupt in turn, then a short quicksand well.
+damage = 12.0
+erupt_drain = 18.0
+# Moisture taken per second while standing in a pit's quicksand.
+drain_per_second = 12.0
+pits = 3
+radius = 1.75
+quicksand_ticks = 44

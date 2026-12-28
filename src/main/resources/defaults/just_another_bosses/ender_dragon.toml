@@ -1,0 +1,194 @@
+# The Ender Dragon, the final boss. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 6 takes 6
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 6
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Seconds a phase change takes, give or take 15%: the dragon is invulnerable and does not
+# fight while it remakes itself.
+transition_seconds = 8
+# End crystals rekindled above the fountain when phase 2 begins, and when phase 3 begins.
+# Each beams to the dragon, heals it while it lives, and guards it (20% less damage taken per
+# standing crystal, up to 80%): break them to wound it. While any stands it may also call a
+# Crystal Guard. 0 for none.
+crystals_phase_2 = 2
+crystals_phase_3 = 4
+# Health per second each rekindled crystal feeds the dragon.
+crystal_heal_per_second = 2
+# Longest seconds it stays open after a signature attack (it varies, down to 40% shorter).
+recovery_seconds = 2.0
+# How much faster it attacks in phase 3, in percent (50: its cooldowns are divided by 1.5).
+phase_3_attack_rate = 50
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Ender Dragon"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "none"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 20
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "I have kept the Rift sealed since before your kind existed. If you would end that watch, prove you are strong enough."
+death_line = ""
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_purple"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Ender Dragon"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "none"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Corrupted stole pieces of the Rift's power. Now you will see what I have kept sealed."
+death_line = ""
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "light_purple"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 0
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Seal Strains"
+rise_subtitle = "Power leaks through."
+
+[phase_3]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Ender Dragon"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "none"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 45
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "My strength is nearly gone, and the Rift is still sealed. Come, then. End this watch."
+death_line = "The Rift is open. The dead can rest now. Do not let anyone take what lies beyond."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "light_purple"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 0
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Last Flight"
+rise_subtitle = "The end of my watch."
+
+[downwash]
+# How likely it is picked against its other attacks (their weights add up; 0 turns it off).
+weight = 1.0
+# Seconds of wind-up: the ring under it and the gusts gathering.
+charge_seconds = 1.2
+# The band of the beat (inner..radius hurts; the centre under the dragon is safe), its damage,
+# and its push.
+inner = 4.0
+radius = 12.0
+damage = 14.0
+knockback = 1.5
+
+[breath_of_the_end]
+# How likely it is picked against its other attacks (their weights add up; 0 turns it off).
+weight = 1.0
+# In phase 2 it is only used below this share of the phase's health (0 to 1); in phase 3 always.
+below_health = 0.5
+# Seconds of wind-up, and how long the breath lasts.
+charge_seconds = 1.4
+seconds = 3.0
+# How far the cone reaches, and its half-angle in degrees.
+range = 26.0
+half_angle_degrees = 32
+# How fast the breath turns to follow its target once it is breathing (degrees per second).
+turn_degrees_per_second = 40
+# Damage each second to whoever stays inside it.
+damage = 8.0
+
+[turning_eye]
+# How likely it is picked against its other attacks (their weights add up; 0 turns it off).
+weight = 1.0
+# Seconds the beam's starting line is telegraphed.
+charge_seconds = 1.7
+# Seconds the beam takes to sweep (one full turn).
+sweep_seconds = 2.7
+# Damage to anything the beam passes through.
+damage = 13.0
+
+[crystal_guard]
+# How likely it is picked against its other attacks (their weights add up; 0 turns it off).
+weight = 1.0
+# Seconds the crystal's light hangs over each mark before it falls.
+charge_seconds = 1.5
+# The disc's radius, its damage at the centre and at the edge, and its push.
+radius = 5.2
+damage = 11.0
+damage_edge = 6.0
+knockback = 0.8
+# The most fighters it marks at once.
+max_marks = 6
+
+[skyfall]
+# How likely it is picked against its other attacks (their weights add up; 0 turns it off).
+weight = 1.0
+# Only picked once the phase is below this share of its health.
+below_health = 0.5
+# Seconds the safe ring is drawn before the island answers.
+charge_seconds = 3.0
+# The radius that stays safe (the fountain's island-top circle).
+safe_radius = 11.5
+# Everything outside the safe radius and inside this one takes the hit.
+radius = 70.0
+# Damage. A shield does not stop it.
+damage = 15.0
+# How hard the wave pushes.
+knockback = 1.4
+
+[yield]
+# Share of its health (0 to 1) in phase 3 at which it yields, once. 0 turns it off.
+below_health = 0.5
+# Seconds it stays yielded: it does not attack, and every hit on it is multiplied.
+seconds = 7
+# How much harder every hit lands while it yields.
+damage_multiplier = 2.0
+# What it says as it yields: the big text mid-screen and the chat line after its name.
+title = "I Yield"
+line = "I have held this watch long enough. I am tired. Finish it."
+# The colour of its words: light_purple, white, #RRGGBB...
+text_color = "light_purple"

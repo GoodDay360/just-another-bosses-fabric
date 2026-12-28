@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.network.Connection;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
@@ -14,6 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class PlayerListMixin {
 	@Inject(method = "placeNewPlayer", at = @At("TAIL"))
 	private void jab$login(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
-		HorizonHost.onPlayerLogin(player);
+		BossEngine.onPlayerLogin(player);
 	}
 }

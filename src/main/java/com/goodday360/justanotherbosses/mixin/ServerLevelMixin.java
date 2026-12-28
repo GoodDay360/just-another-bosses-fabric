@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -13,7 +13,7 @@ public abstract class ServerLevelMixin {
 	@Inject(method = "addEntity", at = @At("RETURN"))
 	private void jab$spawned(Entity entity, CallbackInfoReturnable<Boolean> cir) {
 		if (cir.getReturnValueZ()) {
-			HorizonHost.onMobSpawned((ServerLevel) (Object) this, entity);
+			BossEngine.onMobSpawned((ServerLevel) (Object) this, entity);
 		}
 	}
 }

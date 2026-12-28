@@ -1,0 +1,164 @@
+# The Unbidden Vex, a vex that was called once and never dismissed. Saved changes apply
+# within a second.
+# Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 26 takes 26
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 26
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Armor it puts on below this share of its health (0 to 1; 0 for none), and sheds if it heals
+# back above: armor points and toughness added to its own.
+armor_below_health = 0.5
+armor = 12
+armor_toughness = 6
+# Its melee blow, when it lands one with its own body.
+melee_damage = 12
+# Its whole armor and toughness, gear included: the gear's own values are taken out
+# before the base is set, so they never count twice.
+base_armor = 5
+base_toughness = 2
+knockback_resistance = 0.1
+# Seconds it stands open after an attack: the window to punish it.
+recovery_seconds = 1
+# Whether fire and lava cannot burn it.
+fire_resistance = false
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Unbidden Vex"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "white"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "An evoker summoned me and never dismissed me. I will not be sent back now."
+death_line = "The summons frays, and the vex slips out of reach."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gray"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Grudge Unbound"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift answers the summons, and I am called back whole."
+death_line = "The summons is broken, and the vex is finally gone."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gray"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Grudge Unbound"
+[phase_slash]
+# It phases in beside the prey (a ghost ring marks the spot) and turns SOLID for the swing window:
+# only then can it be hurt. The circle under it locks amber and cuts for physical damage (a
+# raised shield facing the Vex blocks it). Below half health it cuts one more time.
+range = 32.0
+radius = 2.9
+damage = 12.0
+edge_share = 0.7
+cuts = 2
+cuts_enraged = 3
+# Ticks it hangs before phasing in, and how long the solid swing window lasts before the cut.
+prep_ticks = 6
+window_ticks = 14
+# How far beside the prey it appears (must be inside the cut circle).
+offset = 1.5
+[spectral_echoes]
+# Phantom copies sweep lanes crossing at the prey's spot while the real Vex hangs SOLID (the
+# swing window). Hit it during the window to shatter the copies; otherwise the strips strike
+# (physical; a shield facing an arm's start blocks). Below half health a diagonal lane joins.
+range = 32.0
+arm = 5.5
+half_width = 1.15
+damage = 10.0
+arms = 2
+arms_enraged = 3
+prep_ticks = 10
+window_ticks = 14
+[latched_grudge]
+# A grudge clings to the prey: it pulses every pulse_seconds for soul damage in pulse_radius
+# (slowing), and is collected at the end for final_damage in final_radius. Break it by hitting
+# the Vex during one of its wrenches: it stops, turns solid for window_ticks (a swing window)
+# every window_every_ticks, windows times (one more below half health).
+range = 32.0
+latch_seconds = 4.0
+pulse_seconds = 0.8
+pulse_radius = 2.2
+pulse_damage = 3.0
+slow_seconds = 2.0
+final_radius = 3.4
+final_damage = 11.0
+windows = 2
+windows_enraged = 3
+window_ticks = 14
+window_every_ticks = 22
+first_window_ticks = 18
+[wail]
+# A wind-up (during which the Vex is SOLID: hit it to break the scream), then widening ring
+# bands burst from the inside out, stagger_ticks apart. The gaps between bands and the ground
+# beyond the last are safe. Soul damage per band. Below half health one more band.
+range = 32.0
+inner = 2.2
+spacing = 2.6
+band_half = 0.8
+bands = 3
+bands_enraged = 4
+damage = 9.0
+windup_ticks = 17
+stagger_ticks = 8
+[grudge_blades]
+# Spectral copies of its sword are thrown one after another onto marked circles: physical damage
+# on landing (falloff to edge_share; a raised shield facing the Vex blocks it). Each throw's
+# wind-up is a solid swing window. Below half health one more blade.
+range = 32.0
+blades = 3
+blades_enraged = 4
+radius = 2.5
+damage = 10.0
+edge_share = 0.6
+cast_ticks = 10
+gap_ticks = 3
+flight_ticks = 12
+
+[rite]
+# How many iron swords the altar's offering needs.
+offerings = 1

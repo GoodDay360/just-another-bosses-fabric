@@ -1,0 +1,142 @@
+# The Copper Timekeeper. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 35 takes 35
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 35
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Extra armor below this share of its health (0 to 1; 0 for none), and its toughness.
+armor_below_health = 0.5
+armor = 7
+armor_toughness = 4
+# Above half health it attacks slower; below, at full rate; at the enraged turn, faster.
+calm_rate = 0.85
+enraged_rate = 1.25
+phase1_rate = 0.75
+# The opening after a signature attack, in seconds.
+recovery_seconds = 1.5
+
+[body]
+# Its hide beneath any gear, its own blow between signature attacks, and knockback resistance.
+base_armor = 7
+base_toughness = 4
+melee_damage = 9.5
+knockback_resistance = 0.5
+
+[transition]
+# Extra random ticks added to a mini-boss phase's delay_seconds.
+jitter_seconds = 2
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Copper Timekeeper"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The city that built me is gone. I still keep its hours."
+death_line = "The hour is not finished. Listen — the bell rings again."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gold"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Final Hour"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "white"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift opens between the hours. This is the last bell the city will ever hear."
+death_line = "The last hour has struck. I can stop counting now."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gold"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Final Hour"
+
+
+[storm]
+# Clockwork Storm: every beat the bell tolls and lightning strikes marks placed half
+# a beat ahead on each fighter and on every standing rod.
+beat_seconds = 1.75
+beat_radius = 2.75
+beat_damage = 8.5
+# Seconds a planted rod stands, and the radius of the lightning it conducts.
+rod_seconds = 10.0
+rod_radius = 2.95
+[bell_toll]
+# Three ring strokes rolling out from the body; sets the storm's tempo faster for a few beats.
+radius = 7.8
+damage = 12.5
+strokes = 3
+weight = 1.0
+[rod_grid]
+# Copper rods planted in a ring around the mark; each is a conductor the storm uses every beat.
+# A rod erupting catches everyone inside spark_radius for Soul damage (through armor).
+range = 30.0
+ring = 4.4
+count = 4
+spark_radius = 2.0
+damage = 8.5
+wind_up_ticks = 18
+wind_up_jitter = 5
+weight = 1.0
+[arc_discharge]
+# A ring around the Timekeeper discharges twice, a beat apart (Soul, unblockable).
+radius = 6.2
+damage = 10.5
+pulses = 2
+weight = 1.0
+[magnet_pull]
+# A marked ring drags everything inside toward the Timekeeper's body (no damage).
+radius = 9.5
+pull_seconds = 0.85
+# How hard the drag pulls each tick (added to motion).
+pull_strength = 0.32
+weight = 1.0
+[hour_hand]
+# A half-disc of clock face facing the mark; the hand swings across it, cutting what it passes.
+# The blade is half_width either side of the arm; the drawn corridor is exactly what cuts.
+range = 26.0
+radius = 8.0
+half_width = 0.9
+damage = 12.5
+sweep_seconds = 1.15
+weight = 1.0

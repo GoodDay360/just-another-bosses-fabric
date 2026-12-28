@@ -1,0 +1,172 @@
+# Wailing Ghast. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 50 takes 50
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 50
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Extra armor below a share of health (0 for none: the body's base_armor is the stat).
+armor_below_health = 0
+armor = 0
+armor_toughness = 0
+# The opening after a signature attack, in seconds.
+recovery_seconds = 1.5
+# The first mini-boss phase's cadence: 1.0 is as set, lower is slower.
+phase1_rate = 0.75
+# Below half health: faster (higher is faster).
+enraged_rate = 1.25
+
+[body]
+# Its hide beneath any gear, and its own blow between signature attacks.
+base_armor = 2
+base_toughness = 1
+knockback_resistance = 0
+melee_damage = 0
+
+[spawn]
+# Chance a world-spawned mob of this kind becomes the boss (0 to 1).
+chance = 0
+# true: only world spawning counts; false: pearls and the like too.
+natural_only = true
+
+[transition]
+# Extra random ticks added to a mini-boss phase's delay_seconds.
+jitter_seconds = 2
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Wailing Ghast"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "white"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "I have mourned the same loss since before the Rift was sealed."
+death_line = "The grief quiets|The Rift keeps the loudest part of it."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gray"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "Wailing Ghast: The Endless Cry"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "purple"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift heard my grief and opened; now it will not close again."
+death_line = "The crying stops, and at last the loss can rest."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gray"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The endless cry returns"
+
+[wail_echo]
+# The signature: tears spat at the prey, and each one echoes a beat later where the prey stood
+# echo_lag_seconds before the shot was loosed. Keep moving to leave both behind.
+range = 44.0
+shots = 3
+shots_enraged = 4
+# The shot's circle and soul damage, and the smaller ghost echo's.
+radius = 4.0
+damage = 10.5
+echo_radius = 3.1
+echo_damage = 8.0
+# How long before a shot a ghost remembers (seconds), and how long after the shot its echo waits.
+echo_lag_seconds = 1.0
+echo_delay_seconds = 0.5
+flight_seconds = 0.65
+
+[sorrow_rain]
+# Tears fall from high above onto marked rings around the prey. Overhead cover (a roof, ceiling
+# or overhang) catches a tear before it reaches the ground: no ring is drawn beneath cover and
+# nothing is struck there.
+range = 44.0
+tears = 5
+tears_enraged = 6
+radius = 3.3
+damage = 10.0
+# Seconds a tear takes to fall, how high it starts, and the gap between tears.
+fall_seconds = 1.1
+drop_height = 24.0
+interval_seconds = 0.4
+
+[mourning_pull]
+# The inhale drags everyone in pull_radius with a clear line to the Ghast toward it, then bursts
+# in burst_radius under it. Cover stops the pull; sprinting out of the marked circle escapes it.
+range = 44.0
+pull_radius = 15.0
+burst_radius = 6.8
+damage = 12.0
+edge_share = 0.4
+pull_seconds = 1.25
+# The drift toward the Ghast each pulse (applied every other tick), and the lift.
+pull_strength = 0.14
+pull_lift = 0.06
+
+[grounded_wail]
+# The wail: a circle under the Ghast bursts for soul damage when the channel ends. Break the
+# channel by dealing it interrupt_share of its health meanwhile: the blast is cancelled, it
+# crashes to the ground and lies dazed for grounded_seconds.
+range = 44.0
+radius = 12.0
+damage = 12.0
+edge_share = 0.4
+channel_seconds = 2.1
+grounded_seconds = 2.5
+interrupt_share = 0.07
+
+[sorrow_bloom]
+# Tears drop around the prey; each bursts, then a beat later blooms into a ring of petal bursts
+# around it. Below half health one more tear drops.
+range = 44.0
+drops = 3
+drops_enraged = 4
+radius = 2.2
+damage = 8.5
+petals = 8
+petal_ring = 4.0
+petal_radius = 1.35
+petal_damage = 8.0
+# Seconds from the drop landing to the petal ring appearing, the petals' fuse, the fall and the
+# gap between drops.
+beat_seconds = 0.4
+petal_fuse_seconds = 0.6
+fall_seconds = 0.75
+interval_seconds = 0.38

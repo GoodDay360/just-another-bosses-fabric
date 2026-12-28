@@ -1,6 +1,6 @@
 package com.goodday360.justanotherbosses.mixin;
 
-import com.goodday360.justanotherbosses.HorizonHost;
+import com.goodday360.justanotherbosses.core.BossEngine;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.entity.EntityAccess;
@@ -15,13 +15,13 @@ public abstract class PersistentEntitySectionManagerMixin {
 	@Inject(method = "addEntity", at = @At("HEAD"), cancellable = true)
 	private void jab$join(EntityAccess access, boolean loadedFromDisk, CallbackInfoReturnable<Boolean> cir) {
 		if (!(access instanceof Entity entity) || !(entity.level() instanceof ServerLevel level)) return;
-		HorizonHost.setPendingEntity(entity);
+		BossEngine.setPendingEntity(entity);
 		try {
-			if (!HorizonHost.onEntityJoin(level, entity, loadedFromDisk)) {
+			if (!BossEngine.onEntityJoin(level, entity, loadedFromDisk)) {
 				cir.setReturnValue(false);
 			}
 		} finally {
-			HorizonHost.clearPendingEntity();
+			BossEngine.clearPendingEntity();
 		}
 	}
 }

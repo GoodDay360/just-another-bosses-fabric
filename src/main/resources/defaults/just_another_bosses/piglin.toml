@@ -1,0 +1,148 @@
+# The Hoardkeeper. Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 25 takes 25
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 25
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Extra armor below this share of its health (0 to 1; 0 for none), and its toughness.
+armor_below_health = 0.5
+armor = 8
+armor_toughness = 4
+# Above half health it attacks slower; below, at full rate; at the enraged turn, faster.
+calm_rate = 0.85
+enraged_rate = 1.25
+phase1_rate = 0.75
+# The opening after a signature attack, in seconds.
+recovery_seconds = 1.5
+
+[body]
+# Its hide beneath any gear, its own blow between signature attacks, and knockback resistance.
+base_armor = 3
+base_toughness = 3
+melee_damage = 11
+knockback_resistance = 0.4
+
+[transition]
+# Extra random ticks added to a mini-boss phase's delay_seconds.
+jitter_seconds = 2
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Hoardkeeper"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The bastion fell, but I kept this vault. You will not take it."
+death_line = "You have taken my gold. Take my crown too — the Rift will forge another."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gold"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Gilded Sovereign"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "red"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift opens at my back. I am no keeper now — I am its sovereign."
+death_line = "I guarded this gold for centuries, and it never brought me peace. Take it."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "gold"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Gilded Sovereign"
+
+[the_toll]
+# The Toll: scattered gold. He reabsorbs coins near him (or left too long) to stack armor;
+# a player who steps on one first denies it and gains a burst of Speed.
+coin_seconds = 6.0
+magnet_delay_ticks = 20
+# Blocks per tick a released coin drifts toward him.
+magnet_speed = 0.15
+absorb_radius = 1.8
+pickup_radius = 1.25
+armor_per_coin = 2.5
+max_stacks = 6
+armor_seconds = 10.0
+player_speed_seconds = 5.0
+
+[coin_toll]
+# Coin Toll: a gold burst on a marked disc at the target; it scatters coins in a ring.
+damage = 13.0
+radius = 2.6
+coins = 6
+spread = 2.8
+wind_up_ticks = 18
+wind_up_jitter = 5
+
+[golden_lanes]
+# Golden Lanes: three parallel lanes toward the target; all flood together. Physical, blockable.
+damage = 14.0
+lanes = 3
+spacing = 1.6
+length = 6.0
+half_width = 0.6
+wind_up_ticks = 20
+wind_up_jitter = 5
+
+[gilded_cage]
+# Gilded Cage: a ring of gold bars erupts around him; the band shoves melee away and drops coins.
+damage = 13.0
+radius = 2.9
+band = 0.7
+push = 1.7
+lift = 0.5
+coins = 4
+wind_up_ticks = 21
+wind_up_jitter = 5
+hold_ticks = 22
+
+[debt_chain]
+# Debt Chain (below half health): a chain down a lane; physical damage, Slowness, and a pull to him.
+damage = 13.0
+pull = 2.4
+lift = 0.3
+slowness_seconds = 4.0
+wind_up_ticks = 16
+wind_up_jitter = 5
+length = 6.0
+half_width = 0.85

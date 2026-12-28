@@ -1,0 +1,139 @@
+# The Raid Captain, the pillager that leads the raid. Saved changes apply within a second.
+# Saved changes apply within a second.
+
+[boss]
+# The whole fight's health, in times vanilla's (every phase together): 21 takes 21
+# times as many hits as vanilla. Each phase's health_percent says how much of it that phase gets.
+health_scale = 21
+# Added per extra player in the fight, as a share of health_scale: 0.125 makes two players
+# face 1.125 times the health, four players 1.375 times. 0 for no scaling.
+extra_player_health_scale = 0.125
+# The most players that count toward it (anyone in survival nearby counts, watching or not).
+# 0 for no cap.
+max_scaled_players = 6
+# Seconds between signature attacks (after its recovery): any length in this range, most
+# often near the middle.
+min_cooldown_seconds = 1.5
+max_cooldown_seconds = 6
+# Chance (0 to 1) it follows an attack with another almost at once (this many seconds after
+# its recovery, at most), and how many of those it strings together before a full cooldown.
+chain_chance = 0.35
+chain_max_seconds = 1
+max_chain = 2
+# Armor it puts on below this share of its health (0 to 1; 0 for none), and sheds if it heals
+# back above: armor points and toughness added to its own.
+armor_below_health = 0.5
+armor = 12
+armor_toughness = 6
+# Its melee blow, when it lands one with its own body.
+melee_damage = 11
+# Its whole armor and toughness, gear included: the gear's own values are taken out
+# before the base is set, so they never count twice.
+base_armor = 11
+base_toughness = 4
+knockback_resistance = 0.4
+# Seconds it stands open after an attack: the window to punish it.
+recovery_seconds = 1.25
+# Whether fire and lava cannot burn it.
+fire_resistance = false
+
+[phase_1]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Raid Captain"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "red"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 35
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "You have walked into a raid that never ended."
+death_line = "The captain falls, and the horn has not stopped."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+
+[phase_2]
+# Revision of the name and speech defaults this file was written with. A file from
+# an older version keeps its numbers but takes the current names and lines from
+# the mod; delete the file to write the current defaults in.
+text_revision = 2
+# Its name, on the boss and its bars. "": the entity's own name.
+name = "The Raid Unending"
+# Colour of the mod's own boss bar: pink, blue, red, green, yellow, purple, white,
+# or none for no extra bar.
+bar_color = "yellow"
+# Its share of the fight's health ([boss] health_scale), in percent. The phases
+# should add up to 100 (if not, they're scaled to).
+health_percent = 65
+# What it says to the players near ("Big text|chat words": the big text mid-screen, the words
+# in chat) as it appears (the first phase: once,
+# when it's summoned; later ones: as they start to come back), and as it dies. "" for nothing.
+rise_line = "The Rift answers the horn, and the raid does not end."
+death_line = "The raid is over, and the horn will call no one else."
+# The colour of its words: dark_purple, light_purple, red, dark_red, gold, gray...
+# (any chat colour) or "#RRGGBB".
+text_color = "dark_red"
+# Seconds of silence after the previous phase dies, before this one rises.
+delay_seconds = 7
+# A title in the middle of the screen of the players near, a moment before it
+# rises, and the line under it. "" for none.
+rise_title = "The Rift Opens"
+rise_subtitle = "The Raid Unending"
+[volley]
+# A cascade of bolts loosed in a high arc onto marks around the target.
+range = 36.0
+damage = 10.0
+radius = 2.5
+# Marks per wave, above and below half health (a second wave falls below half health).
+marks = 4
+marks_low = 6
+[raiders_mark]
+# A reticle tracks the target, locks, then a heavy javelin stabs down through it.
+range = 36.0
+damage = 15.0
+radius = 3.2
+# Chance the locked reticle is held 10 to 18 more ticks before the javelin falls.
+hold_chance = 0.45
+[barrage]
+# A rapid stream of single bolts, each down its own locked lane. The last one (two below
+# half health) is a heavy slug with a wider lane.
+range = 34.0
+damage = 8.0
+width = 1.2
+bolt_seconds = 0.3
+bolts = 6
+bolts_low = 8
+[firebomb]
+# Below half health: a powder keg hurled onto a marked circle bursts (Soul), then burns.
+range = 30.0
+damage = 9.0
+radius = 5.0
+fuse_seconds = 1.0
+burn_damage = 3.0
+burn_seconds = 3.5
+[smoke_step]
+# How far behind its mark it reappears, and how long the smoke charge takes to go off.
+distance = 9.0
+seconds = 0.5
+[horn_call]
+# The captain raises the great horn and blows; a horn bearer (two below half health) answers.
+# Kill every bearer before the channel ends to break the call.
+channel_seconds = 2.6
+bearers_high = 1
+bearers_low = 2
+max_adds = 4
+
+[reinforcements]
+# How many raiders each surviving horn bearer brings when the call completes.
+count = 2
+
+[rite]
+# How many goat horns the altar's offering needs.
+offerings = 1
