@@ -46,6 +46,12 @@ java {
 	targetCompatibility = JavaVersion.VERSION_25
 }
 
+tasks.register('killServer', Exec) {
+	group = 'application'
+	description = 'Gracefully stops the dev server via RCON (use -PkillArgs="--force" etc.)'
+	commandLine([ 'bash', 'scripts/kill-server.sh' ] + ((findProperty('killArgs') ?: '--graceful').toString().split(' ').findAll { it }))
+}
+
 jar {
 	manifest {
 		attributes(
