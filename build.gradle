@@ -1,0 +1,89 @@
+plugins {
+	id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+version = project.mod_version
+group = project.mod_group
+
+base {
+	archivesName = 'just-another-bosses'
+}
+
+repositories {
+	maven {
+		name = 'Fabric'
+		url = 'https://maven.fabricmc.net/'
+	}
+}
+
+loom {
+	mods {
+		just_another_bosses {
+			sourceSet sourceSets.main
+		}
+	}
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+}
+
+def nativeArch = {
+	def arch = System.getProperty('os.arch')
+	if (arch == 'amd64') return 'x86_64'
+	if (arch == 'aarch64') return 'aarch64'
+	return arch
+}()
+def nativePlatform = "linux-${nativeArch}"
+def generatedResources = layout.buildDirectory.dir('generated/resources')
+def rustTargetDir = layout.buildDirectory.dir('rust-target')
+
+tasks.register('buildRustNative', Exec) {
+	workingDir layout.projectDirectory.dir('rust')
+	commandLine 'cargo', 'build', '--release', '--lib'
+	environment 'CARGO_TARGET_DIR', rustTargetDir.get().asFile.absolutePath
+	inputs.dir('rust/src')
+	inputs.file('rust/Cargo.toml')
+	inputs.file('rust/Cargo.lock')
+	outputs.file(rustTargetDir.map { it.file("release/libjust_another_bosses_native.so") })
+}
+
+tasks.register('copyRustNative', Copy) {
+	dependsOn tasks.named('buildRustNative')
+	from rustTargetDir.map { it.file('release/libjust_another_bosses_native.so') }
+	into generatedResources.map { it.dir("native/${nativePlatform}") }
+}
+
+sourceSets {
+	main {
+		resources.srcDir(generatedResources)
+	}
+}
+
+tasks.named('processResources') {
+	dependsOn tasks.named('copyRustNative')
+	inputs.property 'version', project.version
+	filesMatching('fabric.mod.json') {
+		expand 'version': project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 25
+	it.options.encoding = 'UTF-8'
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
+}
+
+jar {
+	manifest {
+		attributes(
+			'Implementation-Title': 'Just Another Bosses',
+			'Implementation-Version': project.version
+		)
+	}
+}
