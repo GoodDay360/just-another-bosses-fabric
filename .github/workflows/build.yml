@@ -65,19 +65,46 @@ jobs:
       - name: List artifacts
         run: ls -lh dist
 
+      - name: Determine draft release tag
+        id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
+          used=$( {
+            printf 'v%s\n' "$version"
+            gh release list --limit 200 --json tagName --jq '.[].tagName'
+            git ls-remote --tags "https://github.com/$GITHUB_REPOSITORY" 'v*'
+          } 2>/dev/null \
+            | sed -n 's|^v\([0-9][0-9.]*\)$|\1|p; s|.*refs/tags/v\([0-9][0-9.]*\)$|\1|p' \
+            | sort -V | tail -1 )
+          [ -n "$used" ] || used="$version"
+          if gh release view "v$used" --json isDraft --jq .isDraft 2>/dev/null | grep -qx false; then
+            version="${used%.*}.$(( ${used##*.} + 1 ))"
+          else
+            version="$used"
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+          echo "Draft release tag: v$version"
+
       - name: Create draft release and upload jar
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.release.outputs.tag }}
         run: |
-          VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2 | tr -d '[:space:]')
-          TAG="v${VERSION}"
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" \
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            if [ "$(gh release view "$TAG" --json isDraft --jq .isDraft)" != "true" ]; then
+              echo "::error::Release $TAG is already published. A published release is never changed."
+              exit 1
+            fi
+            gh release upload "$TAG" dist/*.jar --repo "$GH_REPO" --clobber
+            gh release edit "$TAG" --repo "$GH_REPO" --target "${{ github.sha }}"
+          else
+            gh release create "$TAG" dist/*.jar \
               --repo "$GH_REPO" \
               --draft \
               --title "$TAG" \
               --target "${{ github.sha }}" \
               --notes "Draft release $TAG"
           fi
-          gh release upload "$TAG" dist/*.jar --repo "$GH_REPO" --clobber
