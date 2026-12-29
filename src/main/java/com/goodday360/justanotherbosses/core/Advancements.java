@@ -222,6 +222,38 @@ public final class Advancements {
 		return true;
 	}
 
+	/**
+	 * Seeds any missing win records from the vanilla advancement progress already in the player's
+	 * file: a world copied from the Horizon version keeps players/advancements/&lt;uuid&gt;.json,
+	 * and this makes /boss, Souls Power and the End gate match what the advancement tab shows.
+	 */
+	public static void migrate(ServerPlayer player) {
+		if (player == null) return;
+		if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) return;
+		MinecraftServer server = level.getServer();
+		if (server == null) return;
+		CompoundTag data = PlayerPersistentData.get(player.getUUID());
+		CompoundTag persisted = data.getCompound("PlayerPersisted").orElseGet(CompoundTag::new);
+		boolean changed = false;
+		for (BossAdvancement boss : all()) {
+			if (recorded(data, boss.key)) continue;
+			try {
+				Identifier id = Identifier.fromNamespaceAndPath(ConfigManager.MOD_ID, boss.key);
+				AdvancementHolder holder = server.getAdvancements().get(id);
+				if (holder == null) continue;
+				if (!player.getAdvancements().getOrStartProgress(holder).isDone()) continue;
+			} catch (Throwable t) {
+				continue;
+			}
+			persisted.putByte(WIN_PREFIX + boss.key, (byte) 1);
+			changed = true;
+		}
+		if (changed) {
+			data.put("PlayerPersisted", persisted);
+			PlayerPersistentData.set(player.getUUID(), data);
+		}
+	}
+
 	public static void hurt(String key, int playerId) {
 		List<Integer> list = HURT.computeIfAbsent(key, k -> new ArrayList<>());
 		synchronized (list) {
@@ -368,7 +400,7 @@ public final class Advancements {
 	private static String defeatJson(BossAdvancement boss) {
 		return """
 			{
-			  "parent": "just_another_bosses:root",
+			  "parent": "just_another_bosses:souls_power",
 			  "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
 			  "display": {
 			    "icon": { "id": "%s" },

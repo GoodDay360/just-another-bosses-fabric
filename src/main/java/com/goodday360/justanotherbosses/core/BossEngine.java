@@ -391,7 +391,10 @@ public final class BossEngine {
 			if (!loadedFromDisk) Fx.noteLiveFx(entity);
 			return true;
 		}
-		if (entity instanceof ServerPlayer player) SoulsPower.refresh(player);
+		if (entity instanceof ServerPlayer player) {
+			Advancements.migrate(player);
+			SoulsPower.refresh(player);
+		}
 		if (!BossHooks.dispatchJoin(level, entity, loadedFromDisk)) return false;
 		if (entity instanceof ItemEntity item) {
 			BossHooks.dispatchItemJoin(level, item);
@@ -466,7 +469,10 @@ public final class BossEngine {
 	}
 
 	public static void onPlayerLogin(ServerPlayer player) {
-		if (player != null) SoulsPower.refresh(player);
+		if (player != null) {
+			Advancements.migrate(player);
+			SoulsPower.refresh(player);
+		}
 	}
 
 	public static void onPlayerLogout(ServerPlayer player) {

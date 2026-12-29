@@ -1,5 +1,5 @@
 {
-  "parent": "just_another_bosses:root",
+  "parent": "just_another_bosses:souls_power",
   "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
   "display": {
     "icon": { "id": "minecraft:spider_eye" },
