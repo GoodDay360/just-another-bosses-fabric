@@ -1,0 +1,13 @@
+{
+  "parent": "just_another_bosses:root",
+  "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:prismarine_shard" },
+    "title": { "text": "Tide Guardian", "color": "red" },
+    "description": { "text": "End the watch kept beneath the tide.", "color": "gray", "extra": [{ "text": "\n+1.5% Souls Power", "color": "light_purple" }] },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "requirements": [["defeated"]]
+}

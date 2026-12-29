@@ -1,0 +1,13 @@
+{
+  "parent": "just_another_bosses:root",
+  "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:wither_skeleton_skull" },
+    "title": { "text": "The Cinder Knight", "color": "red" },
+    "description": { "text": "Release the knight from its oath", "color": "gray", "extra": [{ "text": "\n+1.5% Souls Power", "color": "light_purple" }] },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "requirements": [["defeated"]]
+}

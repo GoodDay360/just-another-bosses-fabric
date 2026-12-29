@@ -1,0 +1,13 @@
+{
+  "parent": "just_another_bosses:root",
+  "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:golden_axe" },
+    "title": { "text": "The Gilded Warden", "color": "red" },
+    "description": { "text": "Take the golden hall from its warden", "color": "gray", "extra": [{ "text": "\n+3% Souls Power", "color": "light_purple" }] },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "requirements": [["defeated"]]
+}

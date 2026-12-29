@@ -4,6 +4,7 @@ import com.goodday360.justanotherbosses.JustAnotherBossesMod;
 import com.goodday360.justanotherbosses.api.BossBrain;
 import com.goodday360.justanotherbosses.api.BossContext;
 import com.goodday360.justanotherbosses.api.BossRegistry;
+import com.goodday360.justanotherbosses.bosses.bespoke.BespokePaths;
 import com.mojang.brigadier.CommandDispatcher;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
@@ -11,6 +12,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -32,7 +34,7 @@ import net.minecraft.world.level.storage.LevelResource;
 /**
  * Pure-Java boss engine: tracks bosses per (dimension, entity id), ticks them once per server
  * tick, drives incoming damage/health scaling/loot/knockback hooks, phases, helper sweeping and
- * compendium menus.
+ * compendium menus. Mirrors the Rust hooks in {@code rust/src/lib.rs}.
  */
 public final class BossEngine {
 	private record BossKey(String dimension, int id) {
@@ -58,13 +60,17 @@ public final class BossEngine {
 		}
 	}
 
+	private record Before(float health, int tick) {
+	}
+
 	private static final Object LOCK = new Object();
 	private static final Map<BossKey, Tracked> BOSSES = new LinkedHashMap<>();
 	private static final List<BossKey> LEFT_WHILE_TICKING = new ArrayList<>();
 	private static final Map<Entity, Boolean> NATURAL_SPAWNS =
 		Collections.synchronizedMap(new WeakHashMap<>());
-	private static final Map<Long, Float> COMBO_BEFORE = new java.util.HashMap<>();
+	private static final Map<Long, Before> COMBO_BEFORE = new HashMap<>();
 	private static final int SWEEP_EVERY = 100;
+	private static final int BEFORE_TTL = 200;
 
 	private static MinecraftServer server;
 	private static boolean initialized;
@@ -120,11 +126,14 @@ public final class BossEngine {
 		}
 		initialize();
 		ConfigManager.setRoots(s);
+		configRoot = s.getServerDirectory().resolve("config");
+		worldServerConfigRoot = s.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
+		BespokePaths.set(configRoot, worldServerConfigRoot);
 		ConfigManager.loadAll(s);
-		writeDataPack(s.getWorldPath(LevelResource.DATAPACK_DIR).resolve(ConfigManager.MOD_ID));
+		cleanupLegacyDataPack(s.getWorldPath(LevelResource.DATAPACK_DIR).resolve(ConfigManager.MOD_ID));
 	}
 
-	/** Writes the advancement data pack into a dedicated world's datapacks folder. */
+	/** Removes stale runtime-generated datapacks; advancements ship as mod resources. */
 	public static void prepareInitialDataPack() {
 		try {
 			Path gameDir = net.fabricmc.loader.api.FabricLoader.getInstance().getGameDir();
@@ -139,26 +148,38 @@ public final class BossEngine {
 				}
 			}
 			if (levelName.isEmpty()) levelName = "world";
-			Advancements.ensureDefaults();
-			Advancements.writeDataPack(gameDir.resolve(levelName).resolve("datapacks").resolve(ConfigManager.MOD_ID));
+			cleanupLegacyDataPack(gameDir.resolve(levelName).resolve("datapacks").resolve(ConfigManager.MOD_ID));
+			Path saves = gameDir.resolve("saves");
+			if (Files.isDirectory(saves)) {
+				try (var stream = Files.list(saves)) {
+					for (Path save : (Iterable<Path>) stream::iterator) {
+						cleanupLegacyDataPack(save.resolve("datapacks").resolve(ConfigManager.MOD_ID));
+					}
+				}
+			}
 		} catch (Throwable t) {
-			JustAnotherBossesMod.LOGGER.warn("Initial data pack write failed", t);
+			JustAnotherBossesMod.LOGGER.warn("Legacy data pack cleanup failed", t);
 		}
 	}
 
-	private static void writeDataPack(Path packRoot) {
-		try {
-			Advancements.ensureDefaults();
-			Advancements.writeDataPack(packRoot);
-		} catch (Throwable t) {
-			JustAnotherBossesMod.LOGGER.warn("Data pack write failed", t);
+	private static void cleanupLegacyDataPack(Path packRoot) {
+		if (packRoot == null || !Files.exists(packRoot)) return;
+		try (var stream = Files.walk(packRoot)) {
+			stream.sorted(java.util.Comparator.reverseOrder()).forEach(path -> {
+				try {
+					Files.deleteIfExists(path);
+				} catch (java.io.IOException ignored) {
+				}
+			});
+		} catch (java.io.IOException ignored) {
 		}
 	}
 
 	public static void onReload() {
 		if (server == null) return;
-		writeDataPack(server.getWorldPath(LevelResource.DATAPACK_DIR).resolve(ConfigManager.MOD_ID));
+		cleanupLegacyDataPack(server.getWorldPath(LevelResource.DATAPACK_DIR).resolve(ConfigManager.MOD_ID));
 		ConfigManager.reloadAll(server);
+		com.goodday360.justanotherbosses.bosses.profiles.ProfileConfigBridge.invalidate();
 	}
 
 	public static void onServerTick() {
@@ -184,6 +205,7 @@ public final class BossEngine {
 		}
 		List<Map.Entry<BossKey, Tracked>> cleanup = new ArrayList<>();
 		try {
+			Cine.reset(active.size() + Cine.stageLen() / 16);
 			try {
 				if (first) {
 					Phases.sweepBars(s);
@@ -191,10 +213,11 @@ public final class BossEngine {
 				} else if (sweep) {
 					Fx.sweepNearPlayers(s);
 				}
+				if (tickCount % 100 == 0) sweepBefore();
 				BossHooks.dispatchTick(s);
-				Phases.tickPending(s);
 				Gate.tick(s);
 				Compendium.tick(s);
+				Phases.tickPending(s);
 			} catch (Throwable t) {
 				JustAnotherBossesMod.LOGGER.error("Server tick systems failed", t);
 			}
@@ -209,6 +232,7 @@ public final class BossEngine {
 					removeTracked(key, cleanup);
 					continue;
 				}
+				Vigil.hold(level, living);
 				if (Undead.entityIsUndead(living)) {
 					Undead.ward(living);
 					if (living.getRemainingFireTicks() > 0) living.clearFire();
@@ -216,10 +240,18 @@ public final class BossEngine {
 				BossContext cx = new BossContext(s, level, living);
 				try {
 					tracked.brain.tick(cx);
+					// Rust's common::souls::Souls state is carried only by the Wither; other
+					// brains never render drain streams.
+					if ("minecraft:wither".equals(BossUtil.kind(living))) SoulFx.tick(cx);
 				} catch (Throwable t) {
 					JustAnotherBossesMod.LOGGER.error("Boss tick failed for {} {}",
-						key.dimension(), key.id(), t);
+						key.dimension() + " " + key.id(), t);
 				}
+			}
+			try {
+				Cine.tick(s);
+			} catch (Throwable t) {
+				JustAnotherBossesMod.LOGGER.error("Cinematic stage tick failed", t);
 			}
 		} finally {
 			List<BossKey> left;
@@ -233,6 +265,11 @@ public final class BossEngine {
 				cleanupTracked(entry.getKey(), entry.getValue());
 			}
 		}
+	}
+
+	private static void sweepBefore() {
+		int cutoff = tickCount - BEFORE_TTL;
+		COMBO_BEFORE.entrySet().removeIf(e -> e.getValue().tick() < cutoff);
 	}
 
 	private static void removeTracked(BossKey key, List<Map.Entry<BossKey, Tracked>> cleanup) {
@@ -264,7 +301,13 @@ public final class BossEngine {
 			HealthTracker.clearAll();
 			SoulsPower.clear();
 			Gate.clear();
-			Advancements.forgetAll();
+			SoulFx.clear();
+			Kills.clear();
+			Strikes.clear();
+			Cine.clear(s);
+			Vigil.clear(s);
+			Minis.clear();
+				Advancements.forgetAll();
 		} catch (Throwable t) {
 			JustAnotherBossesMod.LOGGER.error("Server stopping cleanup failed", t);
 		}
@@ -282,9 +325,24 @@ public final class BossEngine {
 		}
 		COMBO_BEFORE.clear();
 		NATURAL_SPAWNS.clear();
+		SoulFx.clear();
+		Kills.clear();
+		Strikes.clear();
+		Cine.clear(null);
+		Vigil.clear(null);
+		Minis.clear();
 		Fx.forgetExtraDimensions();
+		Phases.clearAllState();
+		HealthTracker.clearAll();
+		SoulsPower.clear();
+		Gate.clear();
+		Compendium.forgetAll();
+		Advancements.forgetAll();
 		PlayerPersistentData.clear();
+		PENDING_ENTITY.remove();
 		ConfigManager.unloadAll();
+		com.goodday360.justanotherbosses.bosses.profiles.ProfileConfigBridge.invalidate();
+		BespokePaths.clear();
 	}
 
 	private static void cleanupTracked(BossKey key, Tracked tracked) {
@@ -293,8 +351,13 @@ public final class BossEngine {
 			BossContext cx = tracked.context(s);
 			if (tracked.brain != null) tracked.brain.cleanUp(cx);
 		} catch (Throwable t) {
-			JustAnotherBossesMod.LOGGER.error("Boss cleanUp failed for {} {}", key.dimension(), key.id(), t);
+			JustAnotherBossesMod.LOGGER.error("Boss cleanUp failed for {} {}", key.dimension() + " " + key.id(), t);
 		}
+		Vigil.release(tracked.id, s == null ? null : BossUtil.levelByDimension(s, key.dimension()));
+		Vigil.forget(tracked.id);
+		SoulFx.forget(tracked.id);
+		Kills.forget(tracked.id);
+		Minis.forget(tracked.id);
 		if (s != null) {
 			Phases.removeBar(s, key.id());
 			Phases.forget(key.id());
@@ -328,6 +391,7 @@ public final class BossEngine {
 			if (!loadedFromDisk) Fx.noteLiveFx(entity);
 			return true;
 		}
+		if (entity instanceof ServerPlayer player) SoulsPower.refresh(player);
 		if (!BossHooks.dispatchJoin(level, entity, loadedFromDisk)) return false;
 		if (entity instanceof ItemEntity item) {
 			BossHooks.dispatchItemJoin(level, item);
@@ -348,7 +412,7 @@ public final class BossEngine {
 	}
 
 	private static void tryTrack(ServerLevel level, LivingEntity living) {
-		if (level == null || living == null || Fx.isFxTag(living)) return;
+		if (level == null || living == null || living.isRemoved() || Fx.isFxTag(living)) return;
 		BossKey key = new BossKey(BossUtil.dimensionId(level), living.getId());
 		synchronized (LOCK) {
 			if (BOSSES.containsKey(key)) return;
@@ -362,6 +426,9 @@ public final class BossEngine {
 			return;
 		}
 		if (brain == null) return;
+		// Every tracked boss counts as a boss for health/fair-death/advancement hooks; scaling
+		// brains overwrite this with their real scale on tick.
+		HealthTracker.update(living.getId(), 1.0f);
 		synchronized (LOCK) {
 			BOSSES.putIfAbsent(key, new Tracked(brain, living, key.dimension()));
 		}
@@ -373,8 +440,19 @@ public final class BossEngine {
 
 	public static void onEntityLeave(Entity entity, Entity.RemovalReason reason) {
 		if (entity == null) return;
-		Fx.forgetFx(entity);
+		// Client-side entity removal shares class statics in an integrated server: never let
+		// a client removal clear server-side boss/helper bookkeeping by reused numeric id.
 		if (!(entity.level() instanceof ServerLevel level)) return;
+		Fx.forgetFx(entity);
+		Minis.forget(entity.getId());
+		Strikes.forget(entity.getId());
+		if (entity instanceof ServerPlayer player) {
+			SoulsPower.forget(player.getId());
+			Gate.forgetPlayer(player.getId());
+			Compendium.forgetPlayer(player.getUUID());
+		}
+		NATURAL_SPAWNS.remove(entity);
+		COMBO_BEFORE.remove(comboKey(entity));
 		BossKey key = new BossKey(BossUtil.dimensionId(level), entity.getId());
 		Tracked removed = null;
 		synchronized (LOCK) {
@@ -391,19 +469,30 @@ public final class BossEngine {
 		if (player != null) SoulsPower.refresh(player);
 	}
 
+	public static void onPlayerLogout(ServerPlayer player) {
+		if (player == null) return;
+		SoulsPower.forget(player.getId());
+		Gate.forgetPlayer(player.getId());
+		Compendium.forgetPlayer(player.getUUID());
+		Advancements.forgetPlayer(player.getId());
+		PlayerPersistentData.forget(player.getUUID());
+	}
+
 	// ---- damage and combat hooks ----
 
-	private static long comboKey(LivingEntity entity) {
+	private static long comboKey(Entity entity) {
+		if (entity == null) return 0L;
 		return ((long) entity.level().dimension().hashCode() << 32) ^ (entity.getId() & 0xffffffffL);
 	}
 
 	public static void markDamageBefore(LivingEntity entity) {
 		if (entity == null) return;
-		COMBO_BEFORE.putIfAbsent(comboKey(entity), entity.getHealth());
+		COMBO_BEFORE.put(comboKey(entity), new Before(entity.getHealth(), tickCount));
 	}
 
 	public static boolean onLivingIncomingDamage(LivingEntity entity, DamageSource source, float amount) {
 		if (entity == null) return true;
+		if (!(entity.level() instanceof ServerLevel)) return true;
 		String kind = BossUtil.kind(entity);
 		String type = BossUtil.damageTypeId(source);
 		if ("minecraft:warden".equals(kind) && "minecraft:in_wall".equals(type)) return false;
@@ -415,10 +504,19 @@ public final class BossEngine {
 			return false;
 		}
 		if (HealthTracker.shrugsOff(entity.getId(), type)) return false;
+		boolean hard = "minecraft:generic_kill".equals(type) || "minecraft:out_of_world".equals(type);
 		Tracked tracked = findTracked(entity);
-		if (tracked != null && server != null) {
+		if (!hard && tracked != null && server != null) {
 			try {
-				if (tracked.brain.shields(tracked.context(server))) return false;
+				BossContext cx = tracked.context(server);
+				if (!tracked.brain.acceptsDamage(cx, source)) {
+					COMBO_BEFORE.remove(comboKey(entity));
+					return false;
+				}
+				if (tracked.brain.shields(cx)) {
+					COMBO_BEFORE.remove(comboKey(entity));
+					return false;
+				}
 			} catch (Throwable t) {
 				JustAnotherBossesMod.LOGGER.error("Boss shields hook failed", t);
 			}
@@ -426,13 +524,30 @@ public final class BossEngine {
 		return true;
 	}
 
+	/** common/tuning.rs: every non-reference boss's blows deal 35% more before armor. */
+	public static float tuneBossDamage(LivingEntity victim, DamageSource source, float amount) {
+		if (victim == null || source == null) return amount;
+		Entity causing = source.getEntity();
+		if (causing == null || causing == victim) return amount;
+		if (!HealthTracker.isBoss(causing.getId())) return amount;
+		String bossKind = BossUtil.kind(causing);
+		if ("minecraft:wither".equals(bossKind) || "minecraft:warden".equals(bossKind)) return amount;
+		return amount * 1.35f;
+	}
+
 	public static float onLivingDamagePre(LivingEntity entity, DamageSource source, float amount) {
 		if (entity == null) return amount;
-		markDamageBefore(entity);
+		if (!(entity.level() instanceof ServerLevel)) return amount;
+		String type = BossUtil.damageTypeId(source);
+		boolean hard = "minecraft:generic_kill".equals(type) || "minecraft:out_of_world".equals(type);
 		Tracked tracked = findTracked(entity);
-		if (tracked != null && server != null) {
+		if (!hard && tracked != null && server != null) {
 			try {
-				if (tracked.brain.shields(tracked.context(server))) return 0.0f;
+				BossContext cx = tracked.context(server);
+				if (!tracked.brain.acceptsDamage(cx, source) || tracked.brain.shields(cx)) {
+					COMBO_BEFORE.remove(comboKey(entity));
+					return 0.0f;
+				}
 			} catch (Throwable ignored) {
 			}
 		}
@@ -447,17 +562,24 @@ public final class BossEngine {
 				if (power > 0.0f) damage *= 1.0f + power;
 			}
 		}
-		String type = BossUtil.damageTypeId(source);
 		Float scaled = HealthTracker.scaledDamage(entity.getId(), type, damage);
 		if (scaled != null) damage = scaled;
+		if (!hard && tracked != null && server != null) {
+			try {
+				damage = tracked.brain.adjustDamage(tracked.context(server), source, damage);
+			} catch (Throwable t) {
+				JustAnotherBossesMod.LOGGER.error("Boss adjustDamage hook failed", t);
+			}
+		}
 		return damage;
 	}
 
 	public static void onLivingDamagePost(LivingEntity entity, DamageSource source) {
 		if (entity == null) return;
+		if (!(entity.level() instanceof ServerLevel)) return;
 		long key = comboKey(entity);
-		Float beforeObj = COMBO_BEFORE.remove(key);
-		float before = beforeObj != null ? beforeObj : entity.getMaxHealth();
+		Before beforeObj = COMBO_BEFORE.remove(key);
+		float before = beforeObj != null ? beforeObj.health() : entity.getHealth();
 		float healthDamage = Math.max(0.0f, before - entity.getHealth());
 		if (healthDamage <= 0.0f) return;
 		Tracked tracked = findTracked(entity);
@@ -469,42 +591,145 @@ public final class BossEngine {
 			}
 		}
 		Entity causing = source != null ? source.getEntity() : null;
-		if (causing instanceof ServerPlayer player && HealthTracker.isBoss(entity.getId())) {
-			Advancements.BossAdvancement entry = Advancements.byKey(BossUtil.shortKind(entity));
+		if (causing instanceof ServerPlayer player && player.getId() != 0 && HealthTracker.isBoss(entity.getId())) {
+			Advancements.BossAdvancement entry = Advancements.byKey(advancementKey(entity));
 			if (entry != null) Advancements.hurt(entry.key, player.getId());
+		}
+		if (causing != null && healthDamage > 0.0f && HealthTracker.isBoss(causing.getId())) {
+			SoulFx.onHit(causing.getId(), entity.getId());
 		}
 	}
 
 	public static boolean onLivingDeath(LivingEntity entity, DamageSource source) {
 		if (entity == null) return true;
+		if (!(entity.level() instanceof ServerLevel)) return true;
+		String type = BossUtil.damageTypeId(source);
+		boolean hard = "minecraft:generic_kill".equals(type) || "minecraft:out_of_world".equals(type);
 		Tracked tracked = findTracked(entity);
-		if (tracked != null && server != null) {
+		if (!hard && tracked != null && server != null) {
 			try {
-				if (tracked.brain.holdsDeath(tracked.context(server), source)) return false;
+				if (tracked.brain.holdsDeath(tracked.context(server), source)) {
+					// A held death is a phase transition: keep the body alive so its own tick can
+					// run the rise (health 0 would be swept by the tracker as a dead entity).
+					if (entity.getHealth() <= 0.0f) entity.setHealth(1.0f);
+					return false;
+				}
 			} catch (Throwable t) {
 				JustAnotherBossesMod.LOGGER.error("Boss holdsDeath failed", t);
 			}
 		}
-		Phases.onDeath(entity.getId(), BossUtil.damageTypeId(source));
+		Phases.onDeath(entity.getId(), type);
+		if (tracked != null && server != null) {
+			try {
+				BossContext cx = tracked.context(server);
+				boolean finalPhase = tracked.brain.isFinalPhase(cx);
+				if (!finalPhase && !hard) {
+					// A false-end body's drops and experience are cancelled (Rust's NO_LOOT).
+					Phases.markNoLoot(entity.getId());
+				}
+				tracked.brain.onDeath(cx, source);
+				boolean fair = Phases.takeFair(entity.getId());
+				Advancements.BossAdvancement entry = Advancements.byKey(advancementKey(entity));
+				if (!finalPhase) {
+					// A false-end phase: its fair death was spent by the brain's next-phase
+					// schedule; nothing is granted for it. A hard kill (FINAL) still forgets
+					// who hurt it, like every Rust brain's unfair-death branch.
+					if (hard && entry != null) Advancements.forget(entry.key);
+				} else if (fair) {
+					grantAdvancement(cx, tracked, entity);
+				} else if (entry != null) {
+					Advancements.forget(entry.key);
+				}
+			} catch (Throwable t) {
+				JustAnotherBossesMod.LOGGER.error("Boss death hook failed", t);
+			}
+		}
+		// A boss's killing blow on a player (e.g. the Wither's kill-heal).
+		Entity causing = source != null ? source.getEntity() : null;
+		if (causing != null && entity instanceof ServerPlayer && HealthTracker.isBoss(causing.getId())) {
+			Kills.note(causing.getId());
+		}
 		return true;
+	}
+
+	private static void grantAdvancement(BossContext cx, Tracked tracked, LivingEntity entity) {
+		Advancements.BossAdvancement entry = Advancements.byKey(advancementKey(entity));
+		if (entry == null) return;
+		double reach = advancementReach(cx, tracked, entity);
+		List<ServerPlayer> earned = Advancements.grant(cx.server(), entity, reach, entry);
+		if (!earned.isEmpty()) {
+			SoulsPower.granted(earned);
+			SoulsPower.announce(earned, entry);
+		}
+	}
+
+	/** The Rust REACH constant for bosses whose Java brain still uses the default reach. */
+	private static double advancementReach(BossContext cx, Tracked tracked, LivingEntity entity) {
+		double reach = tracked.brain.advancementReach(cx);
+		return switch (BossUtil.kind(entity)) {
+			case "minecraft:pillager", "minecraft:ravager" -> 44.0;
+			case "minecraft:villager", "minecraft:zombie_villager" -> 28.0;
+			case "minecraft:ender_dragon" -> 100.0;
+			default -> reach;
+		};
+	}
+
+	/** Maps a boss entity kind to its Rust advancement key (skeleton bonewright, villager zombie_villager). */
+	public static String advancementKey(Entity entity) {
+		String kind = BossUtil.shortKind(entity);
+		if ("villager".equals(kind) || "zombie_villager".equals(kind)) return "zombie_villager";
+		if ("skeleton".equals(kind)) return "bonewright";
+		return kind;
 	}
 
 	public static boolean onLivingDrops(LivingEntity entity, DamageSource source) {
 		if (entity == null) return true;
+		if (!(entity.level() instanceof ServerLevel)) return true;
 		if (Phases.noLoot(entity.getId()) || Fx.isHelper(entity)) return false;
 		return true;
 	}
 
 	public static int onLivingExperienceDrop(LivingEntity entity, int original) {
 		if (entity == null) return original;
+		if (!(entity.level() instanceof ServerLevel)) return original;
 		if (Phases.noLoot(entity.getId()) || Fx.isHelper(entity)) return 0;
 		if ("minecraft:warden".equals(BossUtil.kind(entity))) return 150;
 		return original;
 	}
 
+	/** Snapshot of nearby dropped items before a Warden's loot rolls (null for other kinds). */
+	public static java.util.Set<Integer> snapshotDrops(LivingEntity entity) {
+		if (entity == null || !(entity.level() instanceof ServerLevel level)) return null;
+		if (!"minecraft:warden".equals(BossUtil.kind(entity))) return null;
+		java.util.Set<Integer> ids = new java.util.HashSet<>();
+		var box = entity.getBoundingBox().inflate(8.0, 4.0, 8.0);
+		for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) ids.add(item.getId());
+		return ids;
+	}
+
+	/** Rust's Warden spoils: each freshly dropped stack has a 25% chance of one more. */
+	public static void boostWardenDrops(LivingEntity entity, java.util.Set<Integer> existing) {
+		if (entity == null || !(entity.level() instanceof ServerLevel level)) return;
+		if (!"minecraft:warden".equals(BossUtil.kind(entity))) return;
+		if (Phases.noLoot(entity.getId()) || Fx.isHelper(entity)) return;
+		Rng rng = new Rng((entity.getId() & 0xffffffffL) ^ 0x9e3779b97f4a7c15L);
+		var box = entity.getBoundingBox().inflate(8.0, 4.0, 8.0);
+		for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box)) {
+			if (existing.contains(item.getId())) continue;
+			if (rng.unit() < 0.25) {
+				net.minecraft.world.item.ItemStack stack = item.getItem();
+				stack.grow(1);
+				item.setItem(stack);
+			}
+		}
+	}
+
 	public static boolean onLivingKnockback(LivingEntity entity, DamageSource source) {
 		if (entity == null) return true;
-		if (HealthTracker.shrugsOff(entity.getId(), BossUtil.damageTypeId(source))) return false;
+		if (!(entity.level() instanceof ServerLevel)) return true;
+		String type = BossUtil.damageTypeId(source);
+		if (HealthTracker.shrugsOff(entity.getId(), type)) return false;
+		if ("minecraft:generic_kill".equals(type) || "minecraft:out_of_world".equals(type)) return true;
 		Tracked tracked = findTracked(entity);
 		if (tracked != null && server != null) {
 			try {
@@ -517,6 +742,8 @@ public final class BossEngine {
 
 	public static void onLivingHeal(LivingEntity entity, float amount) {
 		if (entity == null || amount <= 0.0f) return;
+		if (!(entity.level() instanceof ServerLevel)) return;
+		if (HealthTracker.isBoss(entity.getId())) SoulFx.onHeal(entity.getId(), amount);
 		Tracked tracked = findTracked(entity);
 		if (tracked != null && server != null) {
 			try {
@@ -528,8 +755,10 @@ public final class BossEngine {
 	}
 
 	public static boolean onAttackEntity(Player player, Entity target) {
+		if (!(player instanceof ServerPlayer sp)) return true;
+		if (target != null && Strikes.onAttack(target.getId())) return false;
 		if (!BossHooks.dispatchAttack(player, target)) return false;
-		if (player instanceof ServerPlayer sp) SoulsPower.ensure(sp);
+		SoulsPower.ensure(sp);
 		return true;
 	}
 
@@ -541,6 +770,7 @@ public final class BossEngine {
 	}
 
 	public static void onEntityPlace(ServerLevel level, Player placer, BlockPos pos, BlockState state, BlockState against) {
+		if (placer == null) return;
 		BossHooks.dispatchPlace(level, placer, pos, state, against);
 	}
 
@@ -578,6 +808,11 @@ public final class BossEngine {
 		synchronized (LOCK) {
 			return BOSSES.size();
 		}
+	}
+
+	/** Current server instance for core stage/cleanup helpers. */
+	static MinecraftServer currentServer() {
+		return server;
 	}
 
 	/** Mini Warden / mini helper damage registry (shared with boss packages). */

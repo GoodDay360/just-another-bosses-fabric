@@ -20,31 +20,28 @@ public final class BossesBespoke {
 		BossRegistry.register("minecraft:wither", e -> true, WitherBoss::new);
 		BossRegistry.register("minecraft:ender_dragon", e -> true, EnderDragonBoss::new);
 		BossRegistry.register("minecraft:warden", e -> !e.entityTags().contains(BespokeUtil.HELPER_TAG), WardenBoss::new);
-		BossRegistry.register("minecraft:zombie", e -> e.entityTags().contains(BespokeRites.HOLLOW_TAG), ZombieBoss::new);
-		BossRegistry.register("minecraft:skeleton", e -> e.entityTags().contains(BespokeRites.BONEWRIGHT_TAG), SkeletonBoss::new);
-		BossRegistry.register("minecraft:villager", e -> e.entityTags().contains(BespokeRites.GREEDY_TAG), ZombieVillagerBoss::new);
-		BossRegistry.register("minecraft:zombie_villager", e -> e.entityTags().contains(BespokeRites.GREEDY_TAG), ZombieVillagerBoss::new);
-		BossRegistry.register("minecraft:evoker", e -> e.entityTags().contains("just_another_bosses.evoker"), EvokerBoss::new);
-		BossRegistry.register("minecraft:elder_guardian", e -> true, ElderGuardianBoss::new);
-		BossRegistry.register("minecraft:pillager", e -> e.entityTags().contains(BespokeRites.PILLAGER_TAG), PillagerBoss::new);
-		BossRegistry.register("minecraft:ravager", e -> e.entityTags().contains(BespokeRites.RAVAGER_TAG), RavagerBoss::new);
+		BossRegistry.register("minecraft:zombie", e -> marked(e, BespokeRites.HOLLOW_TAG), ZombieBoss::new);
+		BossRegistry.register("minecraft:skeleton", e -> marked(e, BespokeRites.BONEWRIGHT_TAG), SkeletonBoss::new);
+		BossRegistry.register("minecraft:villager", e -> marked(e, BespokeRites.GREEDY_TAG), ZombieVillagerBoss::new);
+		BossRegistry.register("minecraft:evoker", e -> marked(e, "just_another_bosses.rite_unspoken"), EvokerBoss::new);
+		BossRegistry.register("minecraft:elder_guardian", e -> marked(e, "just_another_bosses.tyrant_of_the_deep"), ElderGuardianBoss::new);
+		BossRegistry.register("minecraft:pillager", e -> marked(e, BespokeRites.PILLAGER_TAG), PillagerBoss::new);
+		BossRegistry.register("minecraft:ravager", e -> marked(e, BespokeRites.RAVAGER_TAG), RavagerBoss::new);
 		// Wire the core's optional hooks so altar rites and server cleanup work automatically.
 		try {
 			BossHooks.onItemJoin((level, item) -> BespokeRites.onItem(level, item));
 			BossHooks.onPlace((level, placer, pos, state, against) -> BespokeRites.placeKeystone(level, pos));
 			BossHooks.onServerTick(BossesBespoke::onServerTick);
 			BossHooks.onServerStopping(BossesBespoke::onServerStopping);
-			BossHooks.onMobSpawned((level, mob, natural) -> {
-				if (natural && mob.getType() == EntityTypes.EVOKER && !mob.entityTags().contains("just_another_bosses.evoker")) {
-					java.util.Random rng = new java.util.Random(mob.getUUID().getMostSignificantBits() ^ mob.getUUID().getLeastSignificantBits());
-					if (rng.nextDouble() < 0.40) {
-						mob.addTag("just_another_bosses.evoker");
-						if (mob instanceof Mob m) m.setPersistenceRequired();
-					}
-				}
-			});
 		} catch (Throwable ignored) {
 		}
+	}
+
+	private static boolean marked(net.minecraft.world.entity.Entity e, String marker) {
+		for (String tag : e.entityTags()) {
+			if (tag.equals(marker) || tag.startsWith("just_another_bosses.phase_")) return true;
+		}
+		return false;
 	}
 
 	private static void onServerTick(MinecraftServer server) {
@@ -53,6 +50,7 @@ public final class BossesBespoke {
 
 	private static void onServerStopping(MinecraftServer server) {
 		for (ServerLevel level : server.getAllLevels()) BespokeRites.cleanupAll(level);
+		BespokeRites.cleanupAll(null);
 	}
 
 	/** Optional engine hook: call each server tick so altar offerings and rites are detected. */

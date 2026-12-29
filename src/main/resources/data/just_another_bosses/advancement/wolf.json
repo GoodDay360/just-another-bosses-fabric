@@ -1,0 +1,13 @@
+{
+  "parent": "just_another_bosses:root",
+  "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:bone" },
+    "title": { "text": "The Grey Alpha", "color": "red" },
+    "description": { "text": "End the pack's endless hunt", "color": "gray", "extra": [{ "text": "\n+1.5% Souls Power", "color": "light_purple" }] },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "requirements": [["defeated"]]
+}

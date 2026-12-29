@@ -130,9 +130,8 @@ public final class BossUtil {
 
 	public static List<Vec3> ring(Vec3 center, double radius, int n, double phase) {
 		List<Vec3> out = new ArrayList<>(Math.max(0, n));
-		int count = Math.max(1, n);
-		for (int i = 0; i < count; i++) {
-			double a = phase + i / (double) count * TAU;
+		for (int i = 0; i < n; i++) {
+			double a = phase + i / (double) n * TAU;
 			out.add(new Vec3(center.x + radius * Math.cos(a), center.y, center.z + radius * Math.sin(a)));
 		}
 		return out;
@@ -186,12 +185,10 @@ public final class BossUtil {
 		return victim != null && source != null && victim.hurtServer(level, source, amount);
 	}
 
-	/** Physical (mob/player attack) damage; armor applies and shields can block it. */
+	/** Physical damage as Rust's {@code damage::Kind::Physical}: vanilla {@code mob_attack}. */
 	public static boolean physical(ServerLevel level, LivingEntity victim, float amount, Entity direct, Entity attacker) {
 		if (level == null || victim == null) return false;
-		DamageSource source = attacker != null
-			? damageSource(level, attacker instanceof Player ? "minecraft:player_attack" : "minecraft:mob_attack", attacker, direct)
-			: level.damageSources().generic();
+		DamageSource source = damageSource(level, "minecraft:mob_attack", attacker, direct);
 		return victim.hurtServer(level, source, amount);
 	}
 
@@ -295,7 +292,7 @@ public final class BossUtil {
 
 	public static MutableComponent colored(String text, String color) {
 		MutableComponent component = Component.literal(text == null ? "" : text);
-		return component.setStyle(styleFor(color));
+		return component.setStyle(styleFor(validColor(color)));
 	}
 
 	public static Style styleFor(String color) {
@@ -318,7 +315,8 @@ public final class BossUtil {
 	public static String normalizeColor(String color) {
 		if (color == null) return null;
 		String c = color.trim();
-		boolean hex = c.length() == 7 && c.startsWith("#") && c.substring(1).chars().allMatch(ch -> Character.digit(ch, 16) >= 0);
+		boolean hex = c.length() == 7 && c.startsWith("#")
+			&& c.substring(1).chars().allMatch(ch -> (ch >= '0' && ch <= '9') || (ch >= 'a' && ch <= 'f') || (ch >= 'A' && ch <= 'F'));
 		if (hex) return c;
 		for (String known : CHAT_COLORS) if (known.equals(c)) return c;
 		return null;
@@ -357,9 +355,7 @@ public final class BossUtil {
 
 	public static void tell(LivingEntity entity, String line, String color) {
 		if (entity instanceof ServerPlayer player) tell(player, line, color);
-		else if (entity != null && entity.level() instanceof ServerLevel level) {
-			runCommand(level, entity.position(), "tellraw @s " + jsonText(line, color), 4);
-		}
+		else if (entity != null) runCommandAs(entity, "tellraw @s " + jsonText(line, color), 4);
 	}
 
 	private static String jsonText(String text, String color) {
@@ -381,7 +377,8 @@ public final class BossUtil {
 		if (!big.isEmpty()) title(level, at, reach, big, "", color);
 		if (!words.isEmpty()) {
 			String c = validColor(color);
-			String json = "[{\"text\":\"" + escapeJson(speaker) + ": \",\"color\":\"" + c
+			String sp = speaker == null ? "" : speaker;
+			String json = "[{\"text\":\"" + escapeJson(sp) + ": \",\"color\":\"" + c
 				+ "\",\"bold\":true},{\"text\":\"" + escapeJson(words) + "\",\"color\":\"" + c
 				+ "\",\"italic\":true}]";
 			runCommand(level, at, "tellraw " + nearSelector(reach) + " " + json, 4);
@@ -618,9 +615,10 @@ public final class BossUtil {
 		double[] weights = new double[options.size()];
 		for (int i = 0; i < options.size(); i++) {
 			LivingEntity candidate = options.get(i);
-			double d = Math.max(1.0, distance(candidate.position(), from));
-			double w = 1.0 / d;
-			if (lastId != null && candidate.getId() == lastId) w *= 0.35;
+			double d = distance(candidate.position(), from);
+			double near = 1.0 / (1.0 + d / 12.0);
+			double w = (lastId != null && candidate.getId() == lastId && options.size() > 1)
+				? near * 0.35 : near;
 			weights[i] = w;
 			totalWeight += w;
 		}
@@ -628,7 +626,7 @@ public final class BossUtil {
 		LivingEntity chosen = options.get(options.size() - 1);
 		for (int i = 0; i < options.size(); i++) {
 			roll -= weights[i];
-			if (roll <= 0.0) {
+			if (roll < 0.0) {
 				chosen = options.get(i);
 				break;
 			}

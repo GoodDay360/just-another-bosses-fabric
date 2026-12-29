@@ -1,0 +1,12 @@
+{
+  "criteria": { "joined": { "trigger": "minecraft:tick" } },
+  "display": {
+    "icon": { "id": "minecraft:wither_skeleton_skull" },
+    "title": { "text": "Just Another Bosses", "color": "dark_purple" },
+    "description": { "text": "Old terrors, awakened. Every one of them must fall.", "color": "gray", "extra": [{ "text": "\nUse /boss to open the boss compendium", "color": "gold" }] },
+    "background": "minecraft:block/soul_soil",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [["joined"]]
+}

@@ -16,4 +16,9 @@ public abstract class PlayerListMixin {
 	private void jab$login(Connection connection, ServerPlayer player, CommonListenerCookie cookie, CallbackInfo ci) {
 		BossEngine.onPlayerLogin(player);
 	}
+
+	@Inject(method = "remove", at = @At("TAIL"))
+	private void jab$logout(ServerPlayer player, CallbackInfo ci) {
+		BossEngine.onPlayerLogout(player);
+	}
 }

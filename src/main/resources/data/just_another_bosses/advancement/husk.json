@@ -1,0 +1,13 @@
+{
+  "parent": "just_another_bosses:root",
+  "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:dead_bush" },
+    "title": { "text": "Dune Husk", "color": "red" },
+    "description": { "text": "Lay the desert's debt to rest", "color": "gray", "extra": [{ "text": "\n+1.5% Souls Power", "color": "light_purple" }] },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "requirements": [["defeated"]]
+}

@@ -65,6 +65,11 @@ public final class BossProfile {
 
 	/** The boss's default config file text (registered with the engine so files are written). */
 	public String defaultConfigText() {
+		try (java.io.InputStream in = BossProfile.class.getResourceAsStream(
+				"/defaults/just_another_bosses/" + name + ".toml")) {
+			if (in != null) return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+		} catch (java.io.IOException ignored) {
+		}
 		StringBuilder b = new StringBuilder();
 		b.append("# ").append(title).append(". Saved changes apply within a second.\n\n[boss]\n");
 		b.append("health_scale = ").append(healthScale).append('\n');

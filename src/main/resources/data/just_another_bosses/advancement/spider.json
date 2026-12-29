@@ -1,0 +1,13 @@
+{
+  "parent": "just_another_bosses:root",
+  "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:spider_eye" },
+    "title": { "text": "The Silk Widow", "color": "red" },
+    "description": { "text": "Free the souls caught in her web", "color": "gray", "extra": [{ "text": "\n+1.5% Souls Power", "color": "light_purple" }] },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "requirements": [["defeated"]]
+}

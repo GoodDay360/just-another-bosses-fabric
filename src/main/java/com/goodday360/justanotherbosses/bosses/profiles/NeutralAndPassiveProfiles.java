@@ -18,7 +18,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:iron_golem", "iron_golem", "The Iron Warden")
 				.marker("just_another_bosses.iron_oath")
 				.phases(PhaseSpec.of("The Iron Warden", "yellow", 25), PhaseSpec.of("Forged Anew", "red", 75, 4))
-				.reach(46).firstCooldown(46).health(8).body(14, 8, 12, 0.8)
+				.reach(44).firstCooldown(46).health(8).body(14, 8, 12, 1.0)
 				.sound("minecraft:entity.iron_golem.hurt").colors(0x8c8c8c, 0xdcdcdc)
 				.altar(AltarSpec.keystone("minecraft:carved_pumpkin",
 						Map.of('I', "minecraft:iron_block", 'M', "minecraft:mossy_cobblestone"),
@@ -37,7 +37,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:enderman", "enderman", "The Rift Seer")
 				.marker("just_another_bosses.long_look")
 				.phases(PhaseSpec.of("The Rift Seer", "purple", 35), PhaseSpec.of("The Unblinking Eye", "red", 65, 7))
-				.reach(46).firstCooldown(46).health(12).body(6, 2, 9, 0.4)
+				.reach(46).firstCooldown(46).health(12).body(6, 2, 9, 0.3)
 				.sound("minecraft:entity.enderman.hurt").colors(0x8a2be2, 0xffb6c1)
 				.altar(AltarSpec.offering("minecraft:ender_eye", 3, Map.of('O', "minecraft:obsidian"),
 						"O.O.O", ".....", "O.@.O", ".....", "O.O.O"))
@@ -55,7 +55,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:spider", "spider", "The Silk Widow")
 				.marker("just_another_bosses.the_widow")
 				.phases(PhaseSpec.of("The Silk Widow", "red", 35), PhaseSpec.of("The Soul-Weaver", "purple", 65, 7))
-				.reach(42).firstCooldown(46).health(30).body(4, 1, 8, 0.4)
+				.reach(42).firstCooldown(46).health(30).body(4, 1, 8, 0.2)
 				.sound("minecraft:entity.spider.hurt").colors(0xf0f0ff, 0x88ff88)
 				.altar(AltarSpec.offering("minecraft:spider_eye", 4, Map.of('W', "minecraft:cobweb"),
 						"W...W", ".W.W.", "..@..", ".W.W.", "W...W"))
@@ -74,7 +74,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:cave_spider", "cave_spider", "The Deep Stalker")
 				.marker("just_another_bosses.deep_brood")
 				.phases(PhaseSpec.of("The Deep Stalker", "green", 35), PhaseSpec.of("The Brood-Mother Below", "yellow", 65, 7))
-				.reach(40).firstCooldown(46).health(40).body(4, 1, 9, 0.3)
+				.reach(40).firstCooldown(46).health(40).body(4, 1, 9, 0.1)
 				.sound("minecraft:entity.spider.hurt").colors(0x008b8b, 0x7fff00)
 				.altar(AltarSpec.offering("minecraft:fermented_spider_eye", 3,
 						Map.of('F', "minecraft:oak_fence", 'P', "minecraft:oak_planks"),
@@ -96,7 +96,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:drowned", "drowned", "The Drowned Captain")
 				.marker("just_another_bosses.drowned_admiral")
 				.phases(PhaseSpec.of("The Drowned Captain", "blue", 35), PhaseSpec.of("Admiral of the Sunken Fleet", "red", 65, 7))
-				.reach(44).firstCooldown(46).health(24).body(8, 3, 10, 0.4).undead()
+				.reach(44).firstCooldown(46).health(24).body(8, 3, 10, 0.3).undead()
 				.sound("minecraft:entity.drowned.hurt").colors(0x2e8b57, 0xd4af37)
 				.altar(AltarSpec.offering("minecraft:heart_of_the_sea", 1, Map.of('S', "minecraft:spruce_planks"),
 						".S.", "S.S", "S@S", "S.S", ".S."))
@@ -114,7 +114,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:wolf", "wolf", "The Grey Alpha")
 				.marker("just_another_bosses.grey_hunt")
 				.phases(PhaseSpec.of("The Grey Alpha", "white", 35), PhaseSpec.of("The Unending Hunt", "red", 65, 7))
-				.reach(40).firstCooldown(46).health(60).body(2, 0, 10, 0.2)
+				.reach(40).firstCooldown(46).health(60).body(2, 0, 10, 0.5)
 				.sound("minecraft:entity.wolf.hurt").colors(0xdcdcdc, 0xff8c00)
 				.altar(AltarSpec.offering("minecraft:rabbit_foot", 2, Map.of('S', "minecraft:snow_block", 'B', "minecraft:bone_block"),
 						"S.S.S", ".BBB.", "SB@BS", ".BBB.", "S.S.S"))
@@ -132,7 +132,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:piglin", "piglin", "The Hoardkeeper")
 				.marker("just_another_bosses.the_gilded")
 				.phases(PhaseSpec.of("The Hoardkeeper", "yellow", 35), PhaseSpec.of("The Gilded Sovereign", "red", 65, 7))
-				.reach(40).firstCooldown(50).health(22).body(6, 3, 9, 0.4)
+				.reach(40).firstCooldown(50).health(25).body(3, 3, 11, 0.4)
 				.sound("minecraft:entity.piglin.hurt").colors(0xffd700, 0xfff8dc)
 				.altar(AltarSpec.keystone("minecraft:gold_block",
 						Map.of('R', "minecraft:nether_gold_ore", 'B', "minecraft:polished_blackstone_bricks"),
@@ -151,7 +151,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:zombified_piglin", "zombified_piglin", "The Wrathful Dead")
 				.marker("just_another_bosses.the_unquiet")
 				.phases(PhaseSpec.of("The Wrathful Dead", "red", 35), PhaseSpec.of("The Unquenched Wrath", "yellow", 65, 7))
-				.reach(40).firstCooldown(50).health(22).body(6, 2, 10, 0.4).undead().fireResistant()
+				.reach(40).firstCooldown(50).health(25).body(3, 3, 11.5, 0.6).undead().fireResistant()
 				.sound("minecraft:entity.zombified_piglin.hurt").colors(0xb22222, 0xffe4e1)
 				.altar(AltarSpec.offering("minecraft:golden_sword", 1, Map.of('N', "minecraft:red_nether_bricks"),
 						"..N..", ".N.N.", "N.@.N", ".N.N.", "..N.."))
@@ -168,7 +168,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:polar_bear", "polar_bear", "The Glacier Bear")
 				.marker("just_another_bosses.the_long_cold")
 				.phases(PhaseSpec.of("The Glacier Bear", "blue", 25), PhaseSpec.of("The Glacier Bear", "blue", 75, 9))
-				.reach(42).firstCooldown(50).health(30).body(5, 4, 12, 0.6)
+				.reach(42).firstCooldown(50).health(30).body(5, 4, 11.5, 0.7)
 				.sound("minecraft:entity.polar_bear.hurt").colors(0xe0ffff, 0x00bfff)
 				.altar(AltarSpec.offering("minecraft:salmon", 8, Map.of('S', "minecraft:snow_block", 'P', "minecraft:packed_ice"),
 						"S.P.S", "..P..", "PP@PP", "..P..", "S.P.S"))
@@ -186,7 +186,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:snow_golem", "snow_golem", "The Snow Guardian")
 				.marker("just_another_bosses.snowbound_sentinel")
 				.phases(PhaseSpec.of("The Snow Guardian", "white", 35), PhaseSpec.of("The Ever-Winter Warden", "blue", 65, 7))
-				.reach(38).firstCooldown(50).health(100).body(3, 2, 8, 0.3)
+				.reach(38).firstCooldown(50).health(100).body(3, 2, 8.5, 0.3)
 				.sound("minecraft:entity.snow_golem.hurt").colors(0xf0ffff, 0x6495ed)
 				.altar(AltarSpec.keystone("minecraft:iron_door", Map.of('S', "minecraft:snow_block"),
 						"SSS", "S@S", "SSS"))
@@ -204,7 +204,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:copper_golem", "copper_golem", "The Copper Timekeeper")
 				.marker("just_another_bosses.the_hourkeeper")
 				.phases(PhaseSpec.of("The Copper Timekeeper", "yellow", 35), PhaseSpec.of("The Final Hour", "white", 65, 7))
-				.reach(38).firstCooldown(50).health(35).body(6, 4, 9, 0.4)
+				.reach(38).firstCooldown(50).health(35).body(7, 4, 9.5, 0.5)
 				.sound("minecraft:entity.copper_golem.hurt").colors(0xb87333, 0xffd700)
 				.altar(AltarSpec.keystone("minecraft:bell",
 						Map.of('G', "minecraft:waxed_copper_grate", 'C', "minecraft:waxed_cut_copper"),
@@ -222,7 +222,7 @@ final class NeutralAndPassiveProfiles {
 		return BossProfile.builder("minecraft:sniffer", "sniffer", "The Rootkeeper")
 				.marker("just_another_bosses.the_first_root")
 				.phases(PhaseSpec.of("The Rootkeeper", "green", 35), PhaseSpec.of("The First Root", "yellow", 65, 7))
-				.reach(42).firstCooldown(55).health(32).body(6, 4, 10, 0.6)
+				.reach(42).firstCooldown(55).health(32).body(6, 4, 12.5, 0.8)
 				.sound("minecraft:entity.sniffer.hurt").colors(0x8b7355, 0x7cfc00)
 				.altar(AltarSpec.offering("minecraft:sniffer_egg", 1, Map.of('R', "minecraft:rooted_dirt", 'M', "minecraft:moss_block"),
 						"M.R.M", "..R..", "RR@RR", "..R..", "M.R.M"))

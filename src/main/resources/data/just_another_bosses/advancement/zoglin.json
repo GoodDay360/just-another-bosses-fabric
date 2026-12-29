@@ -1,0 +1,13 @@
+{
+  "parent": "just_another_bosses:root",
+  "criteria": { "defeated": { "trigger": "minecraft:impossible" } },
+  "display": {
+    "icon": { "id": "minecraft:crimson_fungus" },
+    "title": { "text": "The Fearless Zoglin", "color": "red" },
+    "description": { "text": "Put down what the Rift left unafraid", "color": "gray", "extra": [{ "text": "\n+3% Souls Power", "color": "light_purple" }] },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "requirements": [["defeated"]]
+}

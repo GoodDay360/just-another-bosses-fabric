@@ -18,7 +18,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:piglin_brute", "piglin_brute", "The Gilded Warden")
 				.marker("just_another_bosses.piglin_brute")
 				.phases(PhaseSpec.of("The Gilded Warden", "yellow", 25), PhaseSpec.of("The Gilded Warden", "red", 75, 6))
-				.reach(42).firstCooldown(40).health(16).body(17, 5, 13, 0.8).fireResistant()
+				.reach(40).firstCooldown(40).health(16).body(17, 5, 18, 1.0).fireResistant()
 				.sound("minecraft:entity.piglin_brute.hurt").colors(0xcd7f32, 0xfff8dc)
 				.altar(AltarSpec.offering("minecraft:golden_helmet", 1,
 						Map.of('G', "minecraft:gilded_blackstone", 'P', "minecraft:polished_blackstone_bricks"),
@@ -36,7 +36,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:pillager", "pillager", "The Raid Captain")
 				.marker("just_another_bosses.pillager")
 				.phases(PhaseSpec.of("The Raid Captain", "red", 35), PhaseSpec.of("The Raid Unending", "yellow", 65, 7))
-				.reach(42).firstCooldown(35).health(21).body(11, 4, 8, 0.5)
+				.reach(40).firstCooldown(35).health(21).body(11, 4, 11, 0.4)
 				.sound("minecraft:entity.pillager.hurt").colors(0xb22222, 0xffd700)
 				.altar(AltarSpec.offering("minecraft:goat_horn", 1,
 						Map.of('L', "minecraft:dark_oak_log", 'C', "minecraft:cobblestone"),
@@ -57,7 +57,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:ravager", "ravager", "The Unyoked Ravager")
 				.marker("just_another_bosses.ravager")
 				.phases(PhaseSpec.of("The Unyoked Ravager", "red", 25), PhaseSpec.of("The Unyoked Ravager", "purple", 75, 6))
-				.reach(42).firstCooldown(40).health(8.5).body(13, 6, 13, 0.9)
+				.reach(44).firstCooldown(40).health(8.5).body(13, 6, 19, 1.0)
 				.sound("minecraft:entity.ravager.hurt").colors(0x8b7355, 0xe8dcc0)
 				.altar(AltarSpec.offering("minecraft:saddle", 1,
 						Map.of('H', "minecraft:hay_block", 'L', "minecraft:dark_oak_log"),
@@ -76,7 +76,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:silverfish", "silverfish", "The Infested Nest")
 				.marker("just_another_bosses.silverfish")
 				.phases(PhaseSpec.of("The Infested Nest", "white", 35), PhaseSpec.of("The Swarming Nest", "red", 65, 7))
-				.reach(40).firstCooldown(32).health(50).body(6, 3, 9, 0.2)
+				.reach(32).firstCooldown(32).health(50).body(6, 3, 13, 0.2)
 				.sound("minecraft:entity.silverfish.hurt").colors(0x9e9e9e, 0xb7410e)
 				.altar(AltarSpec.keystone("minecraft:chiseled_stone_bricks",
 						Map.of('C', "minecraft:cracked_stone_bricks", 'M', "minecraft:mossy_stone_bricks"),
@@ -95,7 +95,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:slime", "slime", "The Devouring Slime")
 				.marker("just_another_bosses.slime")
 				.phases(PhaseSpec.of("The Devouring Slime", "green", 35), PhaseSpec.of("The Bottomless Hunger", "yellow", 65, 7))
-				.reach(40).firstCooldown(32).health(20).body(4, 2, 8, 0.4)
+				.reach(32).firstCooldown(32).health(20).body(4, 2, 13, 0.3)
 				.sound("minecraft:entity.slime.squish").colors(0x98ff98, 0x00ff00)
 				.altar(AltarSpec.keystone("minecraft:slime_block",
 						Map.of('M', "minecraft:mud", 'B', "minecraft:bone_block"),
@@ -115,19 +115,19 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:stray", "stray", "The Rimebound Archer")
 				.marker("just_another_bosses.stray")
 				.phases(PhaseSpec.of("The Rimebound Archer", "blue", 35), PhaseSpec.of("The Rimebound Sentinel", "white", 65, 7))
-				.reach(40).firstCooldown(35).health(20).body(9, 3, 8, 0.3)
+				.reach(40).firstCooldown(35).health(20).body(9, 3, 11, 0.2)
 				.sound("minecraft:entity.stray.hurt").colors(0x4682b4, 0xf0f8ff)
 				.altar(AltarSpec.keystone("minecraft:blue_ice",
 						Map.of('S', "minecraft:snow_block", 'P', "minecraft:packed_ice"),
 						"SSS", "P.P", "P@P", "P.P", "SSS"))
-				.move(of("frost_shot", Shape.LINE).damage(14).radius(16).width(1.5).windup(22).blockable()
+				.move(of("glacial_shot", Shape.LINE).damage(14).radius(40).width(1.5).windup(22).blockable()
 						.effect("minecraft:slowness", 40, 0).weight(1.1))
 				.move(of("ice_bloom", Shape.MARK).damage(12).radius(2.2).count(4).windup(24).blockable()
 						.effect("minecraft:slowness", 40, 0).weight(1.0))
-				.move(of("rime_field", Shape.POOL).damage(9).radius(5.5).windup(24).linger(90).pulse(30).soul()
+				.move(of("rime", Shape.POOL).damage(9).radius(5.5).windup(24).linger(90).pulse(30).soul()
 						.effect("minecraft:slowness", 60, 1).weight(1.0))
-				.move(of("glacial_snap", Shape.NOVA).damage(10).radius(8).windup(22).blockable().launch(0.35).weight(1.0))
-				.move(of("long_watch", Shape.SUMMON).damage(0).radius(4).count(2).summon("minecraft:stray", 1)
+				.move(of("snap", Shape.NOVA).damage(10).radius(8).windup(22).blockable().launch(0.35).weight(1.0))
+				.move(of("guard", Shape.SUMMON).damage(0).radius(4).count(2).summon("minecraft:stray", 1)
 						.windup(26).weight(0.9))
 				.pool(0, 1, 2).halfPool(0, 1, 2, 3)
 				.build();
@@ -137,7 +137,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:vex", "vex", "The Unbidden Vex")
 				.marker("just_another_bosses.vex")
 				.phases(PhaseSpec.of("The Unbidden Vex", "white", 35), PhaseSpec.of("The Grudge Unbound", "yellow", 65, 7))
-				.reach(40).firstCooldown(30).health(26).body(5, 2, 9, 0.2)
+				.reach(32).firstCooldown(30).health(26).body(5, 2, 12, 0.1)
 				.sound("minecraft:entity.vex.hurt").colors(0x6495ed, 0xffbf00)
 				.altar(AltarSpec.offering("minecraft:iron_sword", 1,
 						Map.of('L', "minecraft:soul_lantern", 'P', "minecraft:dark_oak_planks"),
@@ -158,7 +158,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:vindicator", "vindicator", "The Last Vindicator")
 				.marker("just_another_bosses.vindicator")
 				.phases(PhaseSpec.of("The Last Vindicator", "red", 35), PhaseSpec.of("The Final Verdict", "yellow", 65, 7))
-				.reach(40).firstCooldown(32).health(25).body(16, 5, 12, 0.5)
+				.reach(30).firstCooldown(32).health(25).body(16, 5, 12, 0.5)
 				.sound("minecraft:entity.vindicator.hurt").colors(0x8b0000, 0xffd700)
 				.altar(AltarSpec.offering("minecraft:writable_book", 1,
 						Map.of('C', "minecraft:cobblestone", 'P', "minecraft:dark_oak_planks"),
@@ -167,8 +167,7 @@ final class VariantProfiles {
 				.move(of("named_mark", Shape.MARK).damage(17).radius(3.0).windup(26).blockable().weight(1.0))
 				.move(of("axe_throw", Shape.LINE).damage(15).radius(18).width(1.2).count(2).interval(12).windup(22)
 						.blockable().weight(1.0))
-				.move(of("executioners_stance", Shape.NOVA).damage(16).radius(5.0).windup(18).blockable().weight(0.9))
-				.move(of("the_sentence", Shape.NOVA).damage(9).radius(8.0).windup(40).soul().weight(0.85))
+				.move(of("stance", Shape.NOVA).damage(16).radius(5.0).windup(18).blockable().weight(0.9))
 				.pool(0, 1, 2).halfPool(0, 1, 2, 3)
 				.build();
 	}
@@ -177,7 +176,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:witch", "witch", "The Coven Matriarch")
 				.marker("just_another_bosses.witch")
 				.phases(PhaseSpec.of("The Coven Matriarch", "purple", 35), PhaseSpec.of("The Unending Brew", "green", 65, 7))
-				.reach(40).firstCooldown(30).health(16).body(7, 3, 6, 0.3)
+				.reach(36).firstCooldown(30).health(16).body(7, 3, 11, 0.2)
 				.sound("minecraft:entity.witch.hurt").colors(0x8a2be2, 0x7fff00)
 				.altar(AltarSpec.keystone("minecraft:cauldron",
 						Map.of('N', "minecraft:nether_wart_block", 'S', "minecraft:spruce_planks"),
@@ -197,7 +196,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:wither_skeleton", "wither_skeleton", "The Cinder Knight")
 				.marker("just_another_bosses.wither_skeleton")
 				.phases(PhaseSpec.of("The Cinder Knight", "white", 35), PhaseSpec.of("The Oath Unbroken", "red", 65, 7))
-				.reach(40).firstCooldown(30).health(25).body(13, 4, 12, 0.6).undead().fireResistant()
+				.reach(30).firstCooldown(30).health(25).body(13, 4, 14, 0.35).undead().fireResistant()
 				.sound("minecraft:entity.wither_skeleton.hurt").colors(0x7fff00, 0xf0fff0)
 				.altar(AltarSpec.offering("minecraft:wither_skeleton_skull", 1,
 						Map.of('B', "minecraft:blackstone", 'N', "minecraft:nether_bricks", 'S', "minecraft:soul_sand"),
@@ -214,7 +213,7 @@ final class VariantProfiles {
 		return BossProfile.builder("minecraft:zoglin", "zoglin", "The Fearless Zoglin")
 				.marker("just_another_bosses.zoglin")
 				.phases(PhaseSpec.of("The Fearless Zoglin", "red", 25), PhaseSpec.of("The Fearless Zoglin", "red", 75, 5))
-				.reach(42).firstCooldown(28).health(18).body(11, 5, 12, 0.9).fireResistant().undead()
+				.reach(30).firstCooldown(28).health(18).body(11, 5, 14, 0.5).fireResistant().undead()
 				.sound("minecraft:entity.zoglin.hurt").colors(0xff8c00, 0xffdab9)
 				.altar(AltarSpec.offering("minecraft:warped_fungus", 4, Map.of('C', "minecraft:crimson_stem"),
 						".C.C.", "C...C", "..@..", "C...C", ".C.C."))

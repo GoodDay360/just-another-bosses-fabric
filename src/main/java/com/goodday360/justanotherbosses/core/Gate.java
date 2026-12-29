@@ -52,18 +52,20 @@ public final class Gate {
 			QUEUED.remove(id);
 			if (NOTICED.containsKey(id)) continue;
 			NOTICED.put(id, NOTICE_EVERY);
-			Entity entity = null;
-			for (var level : server.getAllLevels()) {
-				entity = level.getEntity(id);
-				if (entity != null) break;
-			}
+			Entity entity = BossUtil.findEntity(server, id);
 			if (entity instanceof ServerPlayer player) {
-				player.sendSystemMessage(BossUtil.colored(ENTRY_NOTICE, "dark_purple"));
+				var style = BossUtil.styleFor("dark_purple").withItalic(true);
+				player.sendSystemMessage(Component.literal(ENTRY_NOTICE).setStyle(style));
 				Vec3 at = player.position();
 				BossUtil.sound(player.level() instanceof net.minecraft.server.level.ServerLevel l ? l : server.overworld(),
 					"minecraft:block.respawn_anchor.deplete", at, 1.0f, 0.6f);
 			}
 		}
+	}
+
+	public static void forgetPlayer(int playerEntityId) {
+		QUEUED.remove(playerEntityId);
+		NOTICED.remove(playerEntityId);
 	}
 
 	public static void clear() {

@@ -1,0 +1,7 @@
+# Vendored Horizon SDK mirror (not part of the Fabric port; kept only as Rust reference)
+rust/.horizon/
+# Generated output / build artifacts
+graphify-out/
+build/
+.gradle/
+run/

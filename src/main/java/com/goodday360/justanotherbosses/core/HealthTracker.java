@@ -106,7 +106,7 @@ public final class HealthTracker {
 	public static Float scaledDamage(int id, String damageTypeId, float damage) {
 		if (UNSCALED.contains(damageTypeId)) return null;
 		Float scale = SCALES.get(id);
-		if (scale == null || scale == 0.0f) return null;
+		if (scale == null) return null;
 		return damage / scale;
 	}
 

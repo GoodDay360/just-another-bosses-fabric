@@ -1,6 +1,7 @@
 package com.goodday360.justanotherbosses.bosses.bespoke;
 
 import com.goodday360.justanotherbosses.api.BossContext;
+import com.goodday360.justanotherbosses.core.BossUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
@@ -69,6 +71,14 @@ final class BespokeUtil {
 	}
 
 	record CadenceState(int chained, int ticks) {
+	}
+
+	/** Rust {@code common::health::boss_hide}: roster hide on top of the body's base armor. */
+	static double[] bossHide(String name, double armor, double toughness) {
+		if ("wither".equals(name) || "warden".equals(name)) return new double[] {armor, toughness};
+		armor += armor < 8.0 ? 7.0 : 4.0;
+		toughness += toughness < 4.0 ? 3.0 : 2.0;
+		return new double[] {Math.min(30.0, armor), Math.min(20.0, toughness)};
 	}
 
 	static double healthScaleTotal(BespokeConfig cfg, double defaultScale, boolean exemptFromRosterBoost, boolean undead, double vanillaMax, int players, double reach) {
@@ -313,6 +323,16 @@ final class BespokeUtil {
 		setAttr(entity, net.minecraft.world.entity.ai.attributes.Attributes.SCALE, scale);
 	}
 
+	static ItemStack named(Item item, String name, boolean glint) {
+		ItemStack stack = new ItemStack(item);
+		if (name != null && !name.isEmpty()) {
+			stack.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+				net.minecraft.network.chat.Component.literal(name));
+		}
+		if (glint) stack.set(net.minecraft.core.component.DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+		return stack;
+	}
+
 	static ItemStack agedArmor(net.minecraft.world.item.Item item, java.util.Random rng, boolean heavy) {
 		ItemStack stack = new ItemStack(item);
 		int max = stack.getMaxDamage();
@@ -370,14 +390,22 @@ final class BespokeUtil {
 		return null;
 	}
 
+	static void name(net.minecraft.world.entity.LivingEntity entity, String name) {
+		if (entity == null || name == null || name.isEmpty()) return;
+		entity.setCustomName(Component.literal(name));
+		entity.setCustomNameVisible(true);
+	}
+
 	static void chat(BossContext cx, double reach, String text) {
-		for (ServerPlayer p : cx.fighters(reach)) p.sendSystemMessage(Component.literal(text));
+		BossUtil.say(cx.level(), cx.position(), "", text, "white", reach);
+	}
+
+	static void chatColored(BossContext cx, double reach, String text, String color) {
+		BossUtil.say(cx.level(), cx.position(), "", text, color, reach);
 	}
 
 	static void chatNear(ServerLevel level, double x, double y, double z, double reach, String text) {
-		for (ServerPlayer p : level.players()) {
-			if (p.distanceToSqr(x, y, z) <= reach * reach) p.sendSystemMessage(Component.literal(text));
-		}
+		BossUtil.say(level, new Vec3(x, y, z), "", text, "white", reach);
 	}
 
 	static void actionBar(BossContext cx, double reach, String text) {
@@ -400,7 +428,10 @@ final class BespokeUtil {
 			event.setProgress((float) Math.max(0.0, Math.min(1.0, max > 0 ? health / max : 0)));
 			if (event.isVisible() != visible) event.setVisible(visible);
 			if (!visible) return;
-			Set<ServerPlayer> in = new HashSet<>(cx.fighters(140));
+			Set<ServerPlayer> in = new HashSet<>();
+			for (ServerPlayer p : cx.level().players()) {
+				if (p.position().distanceToSqr(cx.position()) <= 64.0 * 64.0) in.add(p);
+			}
 			for (ServerPlayer p : in) if (!event.getPlayers().contains(p)) event.addPlayer(p);
 			for (ServerPlayer p : new ArrayList<>(event.getPlayers())) {
 				if (!in.contains(p)) event.removePlayer(p);

@@ -24,7 +24,7 @@ final class MobProfiles {
 						"MMMMM", "M...M", "M.@.M", "M...M", "MMMMM"))
 				.move(of("cinder_rods", Shape.MARK).damage(14).radius(2.1).count(3).windup(26).interval(8)
 						.blockable().weight(1.1))
-				.move(of("cinder_lattice", Shape.LINE).damage(10.5).radius(22).width(1.15).count(2).interval(14)
+				.move(of("ember_lattice", Shape.LINE).damage(10.5).radius(22).width(1.15).count(2).interval(14)
 						.windup(32).soul().weight(1.1))
 				.move(of("flare_step", Shape.BLINK).damage(11).radius(4.4).windup(26).soul().weight(1.0))
 				.move(of("sunfall", Shape.NOVA).damage(12).radius(11.5).windup(40).soul().weight(0.9))
@@ -173,7 +173,7 @@ final class MobProfiles {
 		return BossProfile.builder("minecraft:ghast", "ghast", "Wailing Ghast")
 				.marker("just_another_bosses.weeping_sky")
 				.phases(PhaseSpec.of("Wailing Ghast", "white", 35), PhaseSpec.of("Wailing Ghast: The Endless Cry", "purple", 65, 7))
-				.reach(48).firstCooldown(45).health(50).body(2, 1, 0, 0.0)
+				.reach(48).firstCooldown(45).health(50).body(2, 1, 0, 0.0).fireResistant()
 				.sound("minecraft:entity.ghast.hurt").colors(0x6ca6cd, 0xffffff)
 				.altar(AltarSpec.keystone("minecraft:crying_obsidian",
 						Map.of('S', "minecraft:soul_soil", 'B', "minecraft:bone_block"),
@@ -191,7 +191,7 @@ final class MobProfiles {
 		return BossProfile.builder("minecraft:guardian", "guardian", "Tide Guardian")
 				.marker("just_another_bosses.drowned_watch")
 				.phases(PhaseSpec.of("Tide Guardian", "blue", 35), PhaseSpec.of("Tide Guardian: The Unblinking Eye", "red", 65, 6))
-				.reach(42).firstCooldown(40).health(12).body(5, 3, 9, 0.6)
+				.reach(40).firstCooldown(40).health(16).body(5, 3, 9, 0.6)
 				.sound("minecraft:entity.guardian.hurt").colors(0x20b2aa, 0xff7f50)
 				.altar(AltarSpec.keystone("minecraft:sea_lantern",
 						Map.of('P', "minecraft:prismarine_bricks", 'D', "minecraft:dark_prismarine"),
@@ -212,7 +212,7 @@ final class MobProfiles {
 		return BossProfile.builder("minecraft:hoglin", "hoglin", "Crimson Hoglin")
 				.marker("just_another_bosses.blooded_herd")
 				.phases(PhaseSpec.of("Crimson Hoglin", "red", 35), PhaseSpec.of("Crimson Hoglin: The Blooded Herd", "purple", 65, 7))
-				.reach(42).firstCooldown(42).health(12).body(9, 5, 11, 0.9).fireResistant()
+				.reach(40).firstCooldown(42).health(12).body(9, 5, 11, 0.9).fireResistant()
 				.sound("minecraft:entity.hoglin.hurt").colors(0xc04040, 0xffe4e1)
 				.altar(AltarSpec.keystone("minecraft:shroomlight",
 						Map.of('C', "minecraft:crimson_stem", 'N', "minecraft:nether_wart_block"),
@@ -271,7 +271,7 @@ final class MobProfiles {
 		return BossProfile.builder("minecraft:parched", "parched", "Desert Parched")
 				.marker("just_another_bosses.suns_debt")
 				.phases(PhaseSpec.of("Desert Parched", "yellow", 35), PhaseSpec.of("Desert Parched: The Dry Answer", "red", 65, 7))
-				.reach(40).firstCooldown(40).health(25).body(4, 2, 7, 0.1).undead()
+				.reach(40).firstCooldown(40).health(25).body(4, 2, 7, 0.1).fireResistant().undead()
 				.sound("minecraft:entity.parched.hurt").colors(0xffd700, 0xdc143c)
 				.altar(AltarSpec.offering("minecraft:skull_pottery_sherd", 1,
 						Map.of('B', "minecraft:bone_block", 'S', "minecraft:smooth_sandstone"),
@@ -294,7 +294,7 @@ final class MobProfiles {
 		return BossProfile.builder("minecraft:phantom", "phantom", "Night Phantom")
 				.marker("just_another_bosses.wings_in_the_dark")
 				.phases(PhaseSpec.of("Night Phantom", "blue", 35), PhaseSpec.of("Night Phantom: The Sleepless Sky", "purple", 65, 6))
-				.reach(40).firstCooldown(40).health(25).body(4, 1, 8, 0.3)
+				.reach(40).firstCooldown(40).health(25).body(4, 1, 8, 0.3).fireResistant()
 				.sound("minecraft:entity.phantom.hurt").colors(0x9370db, 0xf8f8ff)
 				.altar(AltarSpec.offering("minecraft:phantom_membrane", 4, Map.of('W', "minecraft:black_wool"),
 						"..W..", "..W..", "WW@WW", "..W..", "..W.."))

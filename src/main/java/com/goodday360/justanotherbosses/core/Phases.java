@@ -124,7 +124,7 @@ public final class Phases {
 			phase.riseSubtitle = currentText ? values.text(prefix + "rise_subtitle", riseSubtitle) : riseSubtitle;
 			phase.riseLine = currentText ? values.text(prefix + "rise_line", riseLine) : riseLine;
 			phase.textColor = values.text(prefix + "text_color", textColor);
-			phase.size = sizesFor(boss, key, values.ranged(prefix + "size", size, 0.55, 8.0));
+			phase.size = sizesFor(boss, key, values.ranged(prefix + "size", size, 0.1, 10.0));
 			return phase;
 		}
 	}
@@ -201,6 +201,11 @@ public final class Phases {
 		return NO_LOOT.contains(id);
 	}
 
+	/** Marks a phase death's drops cancelled even if its tick had not yet set the guard. */
+	public static void markNoLoot(int id) {
+		NO_LOOT.add(id);
+	}
+
 	public static boolean takeDied(int id) {
 		return DIED.remove(id);
 	}
@@ -221,7 +226,16 @@ public final class Phases {
 		DIED.clear();
 		NO_LOOT.clear();
 		FAIR.clear();
-		PENDING.clear();
+		Rise rise;
+		while ((rise = PENDING.poll()) != null) {
+			if (rise.prelude != null) {
+				try {
+					rise.prelude.cleanUp();
+				} catch (Throwable ignored) {
+				}
+				rise.prelude = null;
+			}
+		}
 	}
 
 	// ---- pending rises ----
@@ -340,6 +354,18 @@ public final class Phases {
 		tags.add(StringTag.valueOf(RISING_TAG));
 		nbt.put("Tags", tags);
 		nbt.putBoolean("PersistenceRequired", true);
+		if ("minecraft:warden".equals(rise.kind)) {
+			// Rust seeds the Warden brain's dig cooldown because a summoned Warden skips
+			// finalizeSpawn; persistence alone only refreshes an existing memory.
+			CompoundTag dig = new CompoundTag();
+			dig.put("value", new CompoundTag());
+			dig.putLong("ttl", 1200L);
+			CompoundTag memories = new CompoundTag();
+			memories.put("minecraft:dig_cooldown", dig);
+			CompoundTag brain = new CompoundTag();
+			brain.put("memories", memories);
+			nbt.put("Brain", brain);
+		}
 		Entity entity = Fx.summon(level, rise.kind, rise.at, nbt);
 		return entity != null;
 	}

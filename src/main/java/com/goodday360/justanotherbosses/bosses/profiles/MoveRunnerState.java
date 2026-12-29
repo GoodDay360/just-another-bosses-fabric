@@ -47,4 +47,14 @@ final class MoveRunnerState {
 			if (!t.entity().isRemoved()) t.entity().discard();
 		}
 	}
+
+	static void clearAll() {
+		for (UUID key : new ArrayList<>(HELPERS.keySet())) {
+			List<Tracked> list = HELPERS.remove(key);
+			if (list == null) continue;
+			for (Tracked t : list) {
+				if (!t.entity().isRemoved()) t.entity().discard();
+			}
+		}
+	}
 }

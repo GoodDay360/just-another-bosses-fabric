@@ -31,6 +31,7 @@ public final class ConfigManager {
 	private static final Map<String, String> REGISTERED_DEFAULTS = new LinkedHashMap<>();
 	private static final Map<String, Path> LOADED_PATHS = new HashMap<>();
 	private static final Map<String, Long> MTIMES = new HashMap<>();
+	private static final Map<String, String> LAST_DEFAULTS = new HashMap<>();
 	private static Path configRoot;
 	private static Path worldServerConfigRoot;
 	private static boolean bundledScanned;
@@ -62,6 +63,9 @@ public final class ConfigManager {
 		CURRENT.clear();
 		LOADED_PATHS.clear();
 		MTIMES.clear();
+		LAST_DEFAULTS.clear();
+		configRoot = null;
+		worldServerConfigRoot = null;
 	}
 
 	public static String fileOf(String name) {
@@ -91,6 +95,7 @@ public final class ConfigManager {
 	}
 
 	public static void setRoots(MinecraftServer server) {
+		if (server == null) return;
 		configRoot = server.getServerDirectory().resolve("config");
 		worldServerConfigRoot = server.getWorldPath(LevelResource.ROOT).resolve("serverconfig");
 	}
@@ -98,12 +103,23 @@ public final class ConfigManager {
 	public static void loadAll(MinecraftServer server) {
 		setRoots(server);
 		scanBundled();
+		// A new server/world must not inherit stale values, file paths or mtimes.
+		CURRENT.clear();
+		LOADED_PATHS.clear();
+		MTIMES.clear();
+		LAST_DEFAULTS.clear();
+		LinkedHashMap<String, String> defaults = defaults();
+		for (Map.Entry<String, String> e : defaults.entrySet()) {
+			LAST_DEFAULTS.put(e.getKey(), e.getValue());
+			loadFile(e.getKey(), e.getValue());
+		}
+	}
+
+	private static LinkedHashMap<String, String> defaults() {
 		LinkedHashMap<String, String> defaults = new LinkedHashMap<>();
 		for (Map.Entry<String, String> e : BUNDLED_DEFAULTS.entrySet()) defaults.put(e.getKey(), e.getValue());
 		for (Map.Entry<String, String> e : REGISTERED_DEFAULTS.entrySet()) defaults.putIfAbsent(e.getKey(), e.getValue());
-		for (Map.Entry<String, String> e : defaults.entrySet()) {
-			loadFile(e.getKey(), e.getValue());
-		}
+		return defaults;
 	}
 
 	/** Loads one config, writing its default text if no file exists yet. */
@@ -131,48 +147,90 @@ public final class ConfigManager {
 			}
 			List<String> missing = missing(text, defaultText);
 			if (!missing.isEmpty()) {
-				JustAnotherBossesMod.LOGGER.info("{}: saved by an older version, using defaults for {}",
+				JustAnotherBossesMod.LOGGER.info(
+					"{}: saved by an older version, using defaults for {}. Delete the file to get them written in.",
 					fileOf(name), String.join(", ", missing));
 			}
-			LOADED_PATHS.put(name, chosen);
-			try {
-				MTIMES.put(name, Files.getLastModifiedTime(chosen).toMillis());
-			} catch (IOException ignored) {
-			}
+			setLoadedPath(name, chosen);
 		} catch (IOException e) {
 			JustAnotherBossesMod.LOGGER.warn("Could not read config {}", fileOf(name), e);
 			load(name, defaultText);
+			setLoadedPath(name, globalFile);
+		}
+	}
+
+	private static void setLoadedPath(String name, Path chosen) {
+		LOADED_PATHS.put(name, chosen);
+		try {
+			MTIMES.put(name, Files.exists(chosen) ? Files.getLastModifiedTime(chosen).toMillis() : -1L);
+		} catch (IOException ignored) {
+			MTIMES.put(name, -1L);
 		}
 	}
 
 	public static void reloadAll(MinecraftServer server) {
 		setRoots(server);
-		LinkedHashMap<String, String> defaults = new LinkedHashMap<>();
-		for (Map.Entry<String, String> e : BUNDLED_DEFAULTS.entrySet()) defaults.put(e.getKey(), e.getValue());
-		for (Map.Entry<String, String> e : REGISTERED_DEFAULTS.entrySet()) defaults.putIfAbsent(e.getKey(), e.getValue());
+		scanBundled();
+		LinkedHashMap<String, String> defaults = defaults();
+		java.util.Set<String> names = new java.util.HashSet<>(defaults.keySet());
 		for (Map.Entry<String, String> e : defaults.entrySet()) {
+			LAST_DEFAULTS.put(e.getKey(), e.getValue());
 			loadFile(e.getKey(), e.getValue());
 		}
+		// Configs that exist only on disk (custom names not registered as defaults).
 		for (Map.Entry<String, Path> e : new ArrayList<>(LOADED_PATHS.entrySet())) {
 			String name = e.getKey();
 			if (defaults.containsKey(name)) continue;
 			try {
-				if (Files.exists(e.getValue())) load(name, Files.readString(e.getValue(), StandardCharsets.UTF_8));
+				if (Files.exists(e.getValue())) {
+					names.add(name);
+					load(name, Files.readString(e.getValue(), StandardCharsets.UTF_8));
+				}
 			} catch (IOException ignored) {
 			}
 		}
+		CURRENT.keySet().removeIf(name -> !names.contains(name));
 	}
 
-	/** Polls loaded files every second and reloads those whose mtime changed. */
+	/**
+	 * Polls loaded files every second and reloads those whose mtime changed, and picks up a
+	 * world serverconfig file that appeared after startup.
+	 */
 	public static void reloadIfChanged() {
 		for (Map.Entry<String, Path> e : new ArrayList<>(LOADED_PATHS.entrySet())) {
+			String name = e.getKey();
 			Path path = e.getValue();
 			try {
+				Path worldFile = worldServerConfigRoot == null ? null : worldServerConfigRoot.resolve(fileOf(name));
+				boolean worldExists = worldFile != null && Files.isRegularFile(worldFile);
+				if (worldExists && !path.equals(worldFile)) {
+					loadFile(name, LAST_DEFAULTS.getOrDefault(name, ""));
+					continue;
+				}
+				if (!worldExists && worldFile != null && path.equals(worldFile)) {
+					// The world override was removed: fall back to the global file.
+					loadFile(name, LAST_DEFAULTS.getOrDefault(name, ""));
+					continue;
+				}
+				if (!Files.exists(path)) continue;
 				long mtime = Files.getLastModifiedTime(path).toMillis();
-				Long prev = MTIMES.get(e.getKey());
-				if (prev != null && prev != mtime) {
-					MTIMES.put(e.getKey(), mtime);
-					load(e.getKey(), Files.readString(path, StandardCharsets.UTF_8));
+				Long prev = MTIMES.get(name);
+				if (prev == null || prev != mtime) {
+					MTIMES.put(name, mtime);
+					String text = Files.readString(path, StandardCharsets.UTF_8);
+					List<String> warnings = load(name, text);
+					for (String warning : warnings) {
+						JustAnotherBossesMod.LOGGER.warn("{}: {}", fileOf(name), warning);
+					}
+					String defaults = LAST_DEFAULTS.get(name);
+					if (defaults != null) {
+						List<String> missing = missing(text, defaults);
+						if (!missing.isEmpty()) {
+							JustAnotherBossesMod.LOGGER.info(
+								"{}: saved by an older version, using defaults for {}. Delete the file to get them written in.",
+								fileOf(name), String.join(", ", missing));
+						}
+					}
 				}
 			} catch (IOException ignored) {
 			}

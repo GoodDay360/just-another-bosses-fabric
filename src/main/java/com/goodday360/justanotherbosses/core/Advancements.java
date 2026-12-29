@@ -42,40 +42,90 @@ public final class Advancements {
 	public static final class Encounter {
 		public enum Kind { LINGERING, SUMMONED, RITE, ALTAR }
 
+		private static final String[] OFFERING_NOTE = {
+			"Lay it flat on the ground", "Drop the offering in the middle"
+		};
+		private static final String[] KEYSTONE_NOTE = {
+			"Lay it flat on the ground", "Place the keystone in the middle last"
+		};
+
 		public final Kind kind;
 		public final String hint;
 		public final String[] grid;
 		public final String[] note;
 		public final String offering;
 		public final int offeringCount;
+		public final String[] rows;
+		public final Map<Character, String> key;
+		public final String keystone;
 
-		private Encounter(Kind kind, String hint, String[] grid, String[] note, String offering, int offeringCount) {
+		private Encounter(Kind kind, String hint, String[] grid, String[] note, String offering, int offeringCount,
+				String[] rows, Map<Character, String> key, String keystone) {
 			this.kind = kind;
 			this.hint = hint == null ? "" : hint;
 			this.grid = grid == null ? new String[0] : grid;
 			this.note = note == null ? new String[0] : note;
 			this.offering = offering;
 			this.offeringCount = offeringCount;
+			this.rows = rows == null ? new String[0] : rows;
+			this.key = key == null ? Map.of() : key;
+			this.keystone = keystone;
 		}
 
 		public static Encounter lingering(String hint) {
-			return new Encounter(Kind.LINGERING, hint, null, null, null, 0);
+			return new Encounter(Kind.LINGERING, hint, null, null, null, 0, null, null, null);
 		}
 
 		public static Encounter summoned(String hint) {
-			return new Encounter(Kind.SUMMONED, hint, null, null, null, 0);
+			return new Encounter(Kind.SUMMONED, hint, null, null, null, 0, null, null, null);
 		}
 
 		public static Encounter rite(String hint, String[] grid, String[] note, String offering, int count) {
-			return new Encounter(Kind.RITE, hint, grid, note, offering, count);
+			return new Encounter(Kind.RITE, hint, grid, note, offering, count, null, null, null);
+		}
+
+		public static Encounter rite(String[] grid, String[] note, String offering, int count) {
+			return rite("", grid, note, offering, count);
 		}
 
 		public static Encounter altar(String hint, String offering, int count) {
-			return new Encounter(Kind.ALTAR, hint, null, null, offering, count);
+			String[] note = offering != null ? OFFERING_NOTE : new String[0];
+			return new Encounter(Kind.ALTAR, hint, null, note, offering, count, null, null, null);
+		}
+
+		public static Encounter altar(String[] rows, Map<Character, String> key, String offering, int count,
+				String keystone) {
+			String[] note = keystone != null ? KEYSTONE_NOTE : OFFERING_NOTE;
+			return new Encounter(Kind.ALTAR, "", null, note, offering, count, rows, key, keystone);
 		}
 
 		public boolean hasRite() {
 			return kind == Kind.RITE || kind == Kind.ALTAR;
+		}
+
+		/** The altar's 5x5 board as shown by the rite page (null for empty cells). */
+		public String[][] altarBoard() {
+			String[][] board = new String[5][5];
+			if (kind != Kind.ALTAR) return board;
+			int h = rows.length;
+			for (int r = 0; r < h; r++) {
+				String line = rows[r];
+				if (line == null) continue;
+				int w = line.length();
+				for (int c = 0; c < w; c++) {
+					char ch = line.charAt(c);
+					if (ch == '.' || ch == '@') continue;
+					String block = key.get(ch);
+					if (block == null) continue;
+					int dx = c - w / 2;
+					int dz = r - h / 2;
+					int bx = dx + 2;
+					int bz = dz + 2;
+					if (bx >= 0 && bx < 5 && bz >= 0 && bz < 5) board[bz][bx] = block;
+				}
+			}
+			board[2][2] = keystone;
+			return board;
 		}
 	}
 
@@ -114,49 +164,9 @@ public final class Advancements {
 	public static synchronized void ensureDefaults() {
 		if (defaultsLoaded) return;
 		defaultsLoaded = true;
-		String[] keys = {
-			"blaze", "bogged", "breeze", "creaking", "creeper", "elder_guardian", "endermite",
-			"evoker", "ghast", "guardian", "hoglin", "husk", "magma_cube", "parched", "phantom",
-			"wither", "zombie", "skeleton", "warden", "piglin_brute", "pillager", "ravager",
-			"silverfish", "slime", "stray", "vex", "vindicator", "witch", "wither_skeleton",
-			"zoglin", "zombie_villager", "iron_golem", "enderman", "spider", "cave_spider",
-			"drowned", "wolf", "piglin", "zombified_piglin", "polar_bear", "snow_golem",
-			"copper_golem", "sniffer", "ender_dragon"
-		};
-		for (String key : keys) {
-			if (ENTRIES.containsKey(key)) continue;
-			register(new BossAdvancement(key, pretty(key),
-				"Defeat the " + pretty(key) + ".", iconFor(key), null, tierFor(key),
-				Encounter.lingering("")));
+		for (BossAdvancement entry : AdvancementData.entries()) {
+			if (!ENTRIES.containsKey(entry.key)) register(entry);
 		}
-	}
-
-	private static String pretty(String key) {
-		StringBuilder b = new StringBuilder();
-		for (String part : key.split("_")) {
-			if (b.length() > 0) b.append(' ');
-			if (!part.isEmpty()) b.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-		}
-		return b.toString();
-	}
-
-	private static String iconFor(String key) {
-		return switch (key) {
-			case "wither" -> "minecraft:wither_skeleton_skull";
-			case "ender_dragon" -> "minecraft:dragon_head";
-			case "warden" -> "minecraft:sculk_shrieker";
-			case "zombie" -> "minecraft:zombie_head";
-			default -> "minecraft:experience_bottle";
-		};
-	}
-
-	private static Tier tierFor(String key) {
-		return switch (key) {
-			case "ender_dragon" -> Tier.FINAL_BOSS;
-			case "wither", "warden" -> Tier.MAJOR_BOSS;
-			case "elder_guardian", "ravager" -> Tier.MINI_BOSS;
-			default -> Tier.MOB_BOSS;
-		};
 	}
 
 	public static synchronized void register(BossAdvancement entry) {
@@ -171,7 +181,9 @@ public final class Advancements {
 
 	public static synchronized BossAdvancement byKey(String key) {
 		ensureDefaults();
-		return ENTRIES.get(key);
+		BossAdvancement entry = ENTRIES.get(key);
+		if (entry == null && "skeleton".equals(key)) entry = ENTRIES.get("bonewright");
+		return entry;
 	}
 
 	public static List<String> gateKeys() {
@@ -188,12 +200,6 @@ public final class Advancements {
 			? Integer.toString((int) Math.round(percent))
 			: String.format(java.util.Locale.ROOT, "%.1f", percent);
 		return "+" + p + "% Souls Power";
-	}
-
-	private static CompoundTag wins(CompoundTag data) {
-		if (data == null) return new CompoundTag();
-		CompoundTag persisted = data.getCompound("PlayerPersisted").orElseGet(CompoundTag::new);
-		return persisted;
 	}
 
 	public static boolean recorded(CompoundTag data, String key) {
@@ -239,6 +245,21 @@ public final class Advancements {
 		HURT.clear();
 	}
 
+	/** A player left: drop their id from every boss's contributor list (ids may be reused). */
+	public static void forgetPlayer(int playerEntityId) {
+		for (List<Integer> list : HURT.values()) {
+			synchronized (list) {
+				list.removeIf(id -> id == playerEntityId);
+			}
+		}
+		HURT.entrySet().removeIf(e -> {
+			List<Integer> list = e.getValue();
+			synchronized (list) {
+				return list.isEmpty();
+			}
+		});
+	}
+
 	public static List<ServerPlayer> grant(MinecraftServer server, Entity source, double reach, BossAdvancement boss) {
 		List<ServerPlayer> earned = new ArrayList<>();
 		if (server == null || boss == null) return earned;
@@ -246,7 +267,7 @@ public final class Advancements {
 		List<Integer> hurtIds = takeHurt(boss.key);
 		for (ServerPlayer player : server.getPlayerList().getPlayers()) {
 			if (player.isSpectator()) continue;
-			boolean near = at != null && player.distanceToSqr(at) <= reach * reach;
+			boolean near = at != null && player.position().distanceTo(at) <= reach;
 			if (!near && !hurtIds.contains(player.getId())) continue;
 			if (hasEarned(player, boss.key)) continue;
 			Identifier id = Identifier.fromNamespaceAndPath(ConfigManager.MOD_ID, boss.key);
@@ -254,13 +275,12 @@ public final class Advancements {
 			try {
 				AdvancementHolder holder = server.getAdvancements().get(id);
 				if (holder != null) {
-					player.getAdvancements().award(holder, "defeated");
-					awarded = true;
+					awarded = player.getAdvancements().award(holder, "defeated");
 				}
 			} catch (Throwable t) {
 				JustAnotherBossesMod.LOGGER.debug("Advancement {} not available", id, t);
 			}
-			if (mark(player, boss.key)) earned.add(player);
+			if (awarded && mark(player, boss.key)) earned.add(player);
 		}
 		return earned;
 	}
@@ -271,6 +291,7 @@ public final class Advancements {
 			writeFile(packRoot, ROOT, rootJson());
 			writeFile(packRoot, SOULS_POWER, soulsPowerJson());
 			for (BossAdvancement boss : all()) writeFile(packRoot, boss.key, defeatJson(boss));
+			cleanStale(packRoot);
 			Path meta = packRoot.resolve("pack.mcmeta");
 			String metaText = "{\"pack\":{\"pack_format\":48,\"description\":\"Just Another Bosses advancements\"}}\n";
 			if (!Files.exists(meta) || !metaText.equals(Files.readString(meta, StandardCharsets.UTF_8))) {
@@ -279,6 +300,25 @@ public final class Advancements {
 			}
 		} catch (Throwable t) {
 			JustAnotherBossesMod.LOGGER.warn("Could not write advancement data pack", t);
+		}
+	}
+
+	private static void cleanStale(Path packRoot) {
+		try {
+			Path dir = packRoot.resolve("data").resolve(ConfigManager.MOD_ID).resolve("advancement");
+			if (!Files.isDirectory(dir)) return;
+			java.util.Set<String> keep = new java.util.HashSet<>();
+			keep.add(ROOT);
+			keep.add(SOULS_POWER);
+			for (BossAdvancement boss : all()) keep.add(boss.key);
+			try (var stream = Files.list(dir)) {
+				for (Path file : (Iterable<Path>) stream::iterator) {
+					String name = file.getFileName().toString();
+					if (!name.endsWith(".json")) continue;
+					if (!keep.contains(name.substring(0, name.length() - 5))) Files.deleteIfExists(file);
+				}
+			}
+		} catch (Throwable ignored) {
 		}
 	}
 
@@ -304,7 +344,7 @@ public final class Advancements {
 			  },
 			  "requirements": [["joined"]]
 			}
-			""";
+			""".stripTrailing();
 	}
 
 	private static String soulsPowerJson() {
@@ -322,7 +362,7 @@ public final class Advancements {
 			  },
 			  "requirements": [["joined"]]
 			}
-			""";
+			""".stripTrailing();
 	}
 
 	private static String defeatJson(BossAdvancement boss) {
@@ -340,7 +380,7 @@ public final class Advancements {
 			  },
 			  "requirements": [["defeated"]]
 			}
-			""".formatted(escape(boss.icon), escape(boss.title), escape(boss.description),
+			""".stripTrailing().formatted(escape(boss.icon), escape(boss.title), escape(boss.description),
 			escape(bonusLine(boss.tier)));
 	}
 

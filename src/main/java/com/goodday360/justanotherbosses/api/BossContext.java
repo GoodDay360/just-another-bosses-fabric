@@ -4,7 +4,6 @@ import com.goodday360.justanotherbosses.core.BossConfig;
 import com.goodday360.justanotherbosses.core.BossUtil;
 import com.goodday360.justanotherbosses.core.ConfigManager;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -70,7 +69,7 @@ public final class BossContext {
 		return max <= 0.0f ? 1.0f : Math.max(0.0f, Math.min(1.0f, entity.getHealth() / max));
 	}
 
-	/** Survival/adventure players within reach, alive, nearest first. */
+	/** Survival/adventure players within reach, alive, in the level's player order. */
 	public List<ServerPlayer> fighters(double reach) {
 		List<ServerPlayer> out = new ArrayList<>();
 		Vec3 from = position();
@@ -79,7 +78,6 @@ public final class BossContext {
 			if (player.isCreative() || player.isSpectator() || !player.isAlive()) continue;
 			if (player.distanceToSqr(from) <= reachSq) out.add(player);
 		}
-		out.sort(Comparator.comparingDouble(p -> p.distanceToSqr(from)));
 		return out;
 	}
 

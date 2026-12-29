@@ -72,14 +72,15 @@ public final class Fx {
 			if (nbt != null && !nbt.isEmpty()) mergeEntityNbt(level.getServer(), entity, nbt);
 			HELPERS.add(entity.getId());
 			LIVE_FX.add(entity.getId());
+			if (!level.addFreshEntity(entity)) {
+				HELPERS.remove(entity.getId());
+				LIVE_FX.remove(entity.getId());
+				return null;
+			}
 			String dim = BossUtil.dimensionId(level);
 			if (!dim.equals("minecraft:overworld") && !dim.equals("minecraft:the_nether")
 					&& !dim.equals("minecraft:the_end")) {
 				EXTRA_DIMENSIONS.add(dim);
-			}
-			if (!level.addFreshEntity(entity)) {
-				HELPERS.remove(entity.getId());
-				return null;
 			}
 			return entity;
 		} catch (Throwable t) {
@@ -142,6 +143,7 @@ public final class Fx {
 
 	public static void discardHelper(MinecraftServer server, int entityId) {
 		HELPERS.remove(entityId);
+		LIVE_FX.remove(entityId);
 		Entity entity = findEntity(server, entityId);
 		if (entity != null) {
 			try {
@@ -154,6 +156,7 @@ public final class Fx {
 	public static void discardAll(MinecraftServer server) {
 		for (Integer id : List.copyOf(HELPERS)) {
 			HELPERS.remove(id);
+			LIVE_FX.remove(id);
 			Entity entity = findEntity(server, id);
 			if (entity != null) {
 				try {
@@ -174,21 +177,32 @@ public final class Fx {
 		}
 	}
 
+	private static final int SWEEP_BUDGET = 256;
+	private static final java.util.concurrent.atomic.AtomicInteger SWEEP_CURSOR =
+		new java.util.concurrent.atomic.AtomicInteger();
+
 	public static void sweepNearPlayers(MinecraftServer server) {
 		if (server == null) return;
 		for (ServerLevel level : server.getAllLevels()) {
 			if (!sweepDimension(level)) continue;
+			java.util.List<Entity> entities = new java.util.ArrayList<>();
+			java.util.Set<Integer> seen = new java.util.HashSet<>();
 			for (ServerPlayer player : level.players()) {
 				Vec3 at = player.position();
 				AABB box = new AABB(at.x - SWEEP_RANGE, at.y - SWEEP_RANGE, at.z - SWEEP_RANGE,
 					at.x + SWEEP_RANGE, at.y + SWEEP_RANGE, at.z + SWEEP_RANGE);
 				try {
 					for (Entity entity : level.getEntities((Entity) null, box, e -> true)) {
-						discardIfUnused(entity);
+						if (seen.add(entity.getId())) entities.add(entity);
 					}
 				} catch (Throwable ignored) {
 				}
 			}
+			int len = entities.size();
+			if (len == 0) continue;
+			int count = Math.min(len, SWEEP_BUDGET);
+			int start = Math.floorMod(SWEEP_CURSOR.getAndAdd(count), len);
+			for (int i = 0; i < count; i++) discardIfUnused(entities.get((start + i) % len));
 		}
 	}
 
@@ -250,7 +264,14 @@ public final class Fx {
 		CompoundTag state = new CompoundTag();
 		state.putString("Name", block);
 		tag.put("block_state", state);
+		CompoundTag transform = new CompoundTag();
+		transform.put("left_rotation", floats(0.0f, 0.0f, 0.0f, 1.0f));
+		transform.put("right_rotation", floats(0.0f, 0.0f, 0.0f, 1.0f));
+		transform.put("translation", floats(-0.5f, 0.0f, -0.5f));
+		transform.put("scale", floats(1.0f, 1.0f, 1.0f));
+		tag.put("transformation", transform);
 		tag.putInt("teleport_duration", teleportTicks);
+		tag.put("brightness", brightness());
 		tag.putBoolean("Glowing", true);
 		tag.putInt("glow_color_override", glow);
 		tag.put("Tags", tags(FX_TAG));
@@ -270,10 +291,19 @@ public final class Fx {
 		transform.put("right_rotation", floats(0.0f, 0.0f, 0.0f, 1.0f));
 		tag.put("transformation", transform);
 		tag.putInt("teleport_duration", teleportTicks);
+		tag.put("brightness", brightness());
 		tag.putBoolean("Glowing", true);
 		tag.putInt("glow_color_override", glow);
+		tag.putFloat("view_range", 2.0f);
 		tag.put("Tags", tags(FX_TAG));
 		return tag;
+	}
+
+	private static CompoundTag brightness() {
+		CompoundTag b = new CompoundTag();
+		b.putInt("sky", 15);
+		b.putInt("block", 15);
+		return b;
 	}
 
 	private static ListTag tags(String tag) {

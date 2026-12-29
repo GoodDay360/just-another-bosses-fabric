@@ -51,18 +51,72 @@ final class MoveRunner {
 		this.move = move;
 		Values v = ProfileConfig.get(profile.name, cx.level());
 		String key = move.section + ".";
-		this.damage = (float) v.ranged(key + "damage", move.damage, 0.0, 250.0);
-		this.damage2 = (float) v.ranged(key + "second_damage", move.damage2, 0.0, 250.0);
-		this.radius = v.ranged(key + "radius", move.radius, 0.5, 48.0);
-		this.radius2 = v.ranged(key + "inner_radius", move.radius2, 0.0, 48.0);
-		this.width = v.ranged(key + "width", move.width, 0.1, 20.0);
-		this.angle = v.ranged(key + "angle", move.angle, 5.0, 360.0);
-		this.count = v.count(key + "count", move.count, 0, 32);
-		this.windup = (int) Math.round(v.ranged(key + "windup_seconds", move.windup / 20.0, 0.1, 10.0) * 20.0);
-		this.interval = Math.max(1, (int) Math.round(v.ranged(key + "interval_seconds", move.interval / 20.0, 0.0, 10.0) * 20.0));
-		this.linger = (int) Math.round(v.ranged(key + "linger_seconds", move.linger / 20.0, 0.0, 30.0) * 20.0);
-		this.pulse = Math.max(0, (int) Math.round(v.ranged(key + "pulse_seconds", move.pulse / 20.0, 0.0, 10.0) * 20.0));
-		this.pulses = Math.max(1, (int) v.ranged(key + "pulses", move.pulses, 1.0, 20.0));
+		this.damage = (float) number(v, key, move.damage, 0.0, 250.0,
+			"damage", "impact_damage", "strike_damage", "slam_damage", "out_damage",
+			"lane_damage", "land_damage", "pulse_damage", "dive_damage");
+		this.damage2 = (float) number(v, key, move.damage2, 0.0, 250.0,
+			"second_damage", "cross_damage", "snare_damage", "echo_damage", "crash_damage",
+			"slam_damage", "return_damage", "overhead_damage", "verdict_damage", "pod_damage",
+			"burst_damage", "final_damage", "detonate_damage", "lightning_damage", "arrow_damage",
+			"flask_damage", "reflect_damage", "rebuke_damage", "counter_damage", "self_burn_damage");
+		this.radius = number(v, key, move.radius, 0.5, 48.0,
+			"radius", "burst_radius", "blast_radius", "hit_radius", "orbit_radius",
+			"ring_radius", "outer_radius", "outer", "slam_radius", "trigger_radius",
+			"spoke_length", "petal_radius", "sigil_radius", "core_radius");
+		this.radius2 = number(v, key, move.radius2, 0.0, 48.0,
+			"inner_radius", "inner", "safe_radius", "core_radius");
+		this.width = number(v, key, move.width, 0.1, 20.0,
+			"width", "half_width", "band", "lane_half_width", "wall_half", "spoke_width",
+			"tile_half");
+		double angleVal = number(v, key, move.angle, 5.0, 360.0, "angle");
+		double half = number(v, key, Double.NaN, 1.0, 180.0, "half_angle_degrees");
+		if (!Double.isNaN(half)) angleVal = half * 2.0;
+		double arc = number(v, key, Double.NaN, 1.0, 360.0, "arc_degrees");
+		if (!Double.isNaN(arc)) angleVal = arc;
+		this.angle = Math.max(5.0, Math.min(360.0, angleVal));
+		this.count = (int) Math.round(number(v, key, move.count, 0.0, 32.0,
+			"count", "rods", "lanes", "arrows", "squares", "trunks", "pearls", "runes",
+			"fangs", "shots", "tears", "petals", "pylons", "bits", "flasks", "cuts", "arms",
+			"blades", "marks", "pits", "mines", "wolves", "coins", "strokes", "turns",
+			"bands", "windows", "drops", "pairs", "bolts", "spiders", "parts"));
+		double windupSec = number(v, key, move.windup / 20.0, 0.1, 20.0,
+			"windup_seconds", "wind_up_seconds", "charge_seconds", "fuse_seconds",
+			"channel_seconds", "prep_seconds");
+		if (Double.isNaN(windupSec)) windupSec = move.windup / 20.0;
+		double windupTicks = number(v, key, Double.NaN, 1.0, 400.0,
+			"wind_up_ticks", "windup_ticks", "prep_ticks", "plant_ticks", "cast_ticks",
+			"first_windup_ticks", "spawn_ticks");
+		if (!Double.isNaN(windupTicks)) windupSec = windupTicks / 20.0;
+		this.windup = (int) Math.round(Math.max(1.0, windupSec) * 20.0);
+		double intervalSec = number(v, key, move.interval / 20.0, 0.0, 20.0,
+			"interval_seconds", "step_seconds", "spacing_seconds", "gap_seconds", "beat_seconds");
+		if (Double.isNaN(intervalSec)) intervalSec = move.interval / 20.0;
+		double intervalTicks = number(v, key, Double.NaN, 0.0, 400.0,
+			"interval_ticks", "step_ticks", "spacing_ticks", "gap_ticks", "pulse_ticks",
+			"cast_ticks", "plant_ticks", "stagger_ticks", "travel_ticks", "fall_ticks",
+			"flight_ticks", "settle_ticks", "first_windup_ticks");
+		if (!Double.isNaN(intervalTicks)) intervalSec = intervalTicks / 20.0;
+		this.interval = Math.max(1, (int) Math.round(intervalSec * 20.0));
+		double lingerSec = number(v, key, move.linger / 20.0, 0.0, 60.0,
+			"linger_seconds", "seconds", "duration_seconds", "cloud_seconds", "snare_seconds",
+			"hibernate_seconds", "channel_seconds", "window_seconds", "root_seconds",
+			"latch_seconds", "fuse_seconds", "hide_seconds");
+		if (Double.isNaN(lingerSec)) lingerSec = move.linger / 20.0;
+		if (Double.isNaN(lingerSec)) {
+			double lingerTicks = number(v, key, Double.NaN, 0.0, 1200.0,
+				"linger_ticks", "duration_ticks", "pulse_ticks", "guard_ticks", "hold_ticks");
+			if (!Double.isNaN(lingerTicks)) lingerSec = lingerTicks / 20.0;
+		}
+		this.linger = (int) Math.round(Math.max(0.0, lingerSec) * 20.0);
+		double pulseSec = number(v, key, move.pulse / 20.0, 0.0, 20.0, "pulse_seconds");
+		if (Double.isNaN(pulseSec)) pulseSec = move.pulse / 20.0;
+		if (Double.isNaN(pulseSec)) {
+			double pulseTicks = number(v, key, Double.NaN, 0.0, 400.0, "pulse_ticks");
+			if (!Double.isNaN(pulseTicks)) pulseSec = pulseTicks / 20.0;
+		}
+		this.pulse = Math.max(0, (int) Math.round(Math.max(0.0, pulseSec) * 20.0));
+		this.pulses = Math.max(1, (int) Math.round(number(v, key, move.pulses, 1.0, 20.0,
+			"pulses", "strokes", "turns", "bands", "windows", "hits")));
 		this.soul = move.soul;
 		this.blockable = move.blockable;
 		this.lockTicks = Math.max(4, Math.min(12, windup / 4));
@@ -84,6 +138,30 @@ final class MoveRunner {
 		}
 		this.nextPulse = windup;
 		ProfileFx.sound(cx.level(), origin.x, origin.y, origin.z, soundId(), 1.6f, 0.75f + 0.04f * moveIndex());
+	}
+
+
+	private static double number(Values v, String prefix, double def, double lo, double hi, String... keys) {
+		if (!Double.isNaN(def)) {
+			for (String k : keys) {
+				if (v.present(prefix + k)) return v.ranged(prefix + k, def, lo, hi);
+			}
+		}
+		for (String k : keys) {
+			if (v.has(prefix + k)) {
+				String raw = v.text(prefix + k, "");
+				if (!raw.isEmpty()) {
+					try {
+						double parsed = Double.parseDouble(raw.replace("_", ""));
+						if (Double.isFinite(parsed)) return Math.max(lo, Math.min(hi, parsed));
+					} catch (NumberFormatException ignored) {
+					}
+				}
+				// Use the bundled/code default under the matched key when the file has no value.
+				if (!Double.isNaN(def)) return v.ranged(prefix + k, def, lo, hi);
+			}
+		}
+		return def;
 	}
 
 	private int moveIndex() {
@@ -135,6 +213,11 @@ final class MoveRunner {
 			pos = pos.below();
 		}
 		return at.y;
+	}
+
+	/** True in the short "swing window" around this move's impact (Vex solidity). */
+	boolean swingWindow() {
+		return elapsed >= Math.max(1, windup - lockTicks) && elapsed <= windup + 2;
 	}
 
 	boolean tick(BossContext cx) {

@@ -1,0 +1,13 @@
+{
+  "parent": "just_another_bosses:root",
+  "criteria": { "joined": { "trigger": "minecraft:tick" } },
+  "display": {
+    "icon": { "id": "minecraft:experience_bottle" },
+    "title": { "text": "Souls Power", "color": "light_purple" },
+    "description": { "text": "Every unique boss you defeat feeds you Souls Power.", "color": "gray" },
+    "frame": "goal",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "requirements": [["joined"]]
+}
