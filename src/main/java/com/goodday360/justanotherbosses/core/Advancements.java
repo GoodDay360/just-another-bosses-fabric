@@ -1,22 +1,33 @@
 package com.goodday360.justanotherbosses.core;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 import com.goodday360.justanotherbosses.JustAnotherBossesMod;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtAccounter;
+import net.minecraft.nbt.NbtIo;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.storage.LevelResource;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -223,9 +234,10 @@ public final class Advancements {
 	}
 
 	/**
-	 * Seeds any missing win records from the vanilla advancement progress already in the player's
-	 * file: a world copied from the Horizon version keeps players/advancements/&lt;uuid&gt;.json,
-	 * and this makes /boss, Souls Power and the End gate match what the advancement tab shows.
+	 * Brings a copied world's progress over to this player: own advancement progress, legacy
+	 * Horizon data files (under the player's offline UUID or, in singleplayer, the world owner's
+	 * UUID), and the persisted NeoForge/Just Another Bosses compounds. Missing vanilla
+	 * advancements are then awarded from the recorded wins so the tab matches the compendium.
 	 */
 	public static void migrate(ServerPlayer player) {
 		if (player == null) return;
@@ -234,24 +246,256 @@ public final class Advancements {
 		if (server == null) return;
 		CompoundTag data = PlayerPersistentData.get(player.getUUID());
 		CompoundTag persisted = data.getCompound("PlayerPersisted").orElseGet(CompoundTag::new);
-		boolean changed = false;
+		Set<Path> checked = new LinkedHashSet<>();
+		int added = 0;
+
 		for (BossAdvancement boss : all()) {
-			if (recorded(data, boss.key)) continue;
+			if (won(persisted, boss.key)) continue;
+			if (ownAdvancementDone(player, server, boss.key)) {
+				persisted.putByte(WIN_PREFIX + boss.key, (byte) 1);
+				added++;
+			}
+		}
+
+		List<UUID> sources = new ArrayList<>();
+		sources.add(player.getUUID());
+		sources.addAll(legacyUuids(server, player));
+		for (UUID legacyUuid : sources) {
+			added += mergeLegacyPersisted(server, legacyUuid, persisted, checked);
+			Set<String> done = legacyDoneAdvancements(server, legacyUuid, checked);
+			if (done.isEmpty()) continue;
+			for (BossAdvancement boss : all()) {
+				if (won(persisted, boss.key)) continue;
+				if (!done.contains(boss.key)) continue;
+				persisted.putByte(WIN_PREFIX + boss.key, (byte) 1);
+				added++;
+			}
+		}
+
+		boolean hasWins = false;
+		for (BossAdvancement boss : all()) {
+			if (won(persisted, boss.key)) {
+				hasWins = true;
+				break;
+			}
+		}
+		if (!hasWins) {
+			// A copied save may sit outside the active world folder (a nested upload, a renamed
+			// level, or a backup). Look for this player's files anywhere in the server directory.
+			for (Path file : findCopiedPlayerFiles(server, player.getUUID(), checked)) {
+				if (file.getFileName().toString().endsWith(".json")) {
+					for (String key : readLegacyAdvancements(file)) {
+						if (won(persisted, key)) continue;
+						persisted.putByte(WIN_PREFIX + key, (byte) 1);
+						added++;
+					}
+				} else {
+					added += mergeLegacyDataFile(file, persisted);
+				}
+			}
+		}
+
+		if (added > 0) {
+			data.put("PlayerPersisted", persisted);
+			PlayerPersistentData.set(player.getUUID(), data);
+			JustAnotherBossesMod.LOGGER.info("Migrated {} boss win(s) for {}", added, player.getScoreboardName());
+		}
+
+		// The player's advancement file may be keyed by their current account UUID while the wins
+		// came from the copied world; award anything the tab is still missing.
+		for (BossAdvancement boss : all()) {
+			if (!won(persisted, boss.key)) continue;
 			try {
 				Identifier id = Identifier.fromNamespaceAndPath(ConfigManager.MOD_ID, boss.key);
 				AdvancementHolder holder = server.getAdvancements().get(id);
 				if (holder == null) continue;
-				if (!player.getAdvancements().getOrStartProgress(holder).isDone()) continue;
+				if (!player.getAdvancements().getOrStartProgress(holder).isDone()) {
+					player.getAdvancements().award(holder, "defeated");
+				}
 			} catch (Throwable t) {
-				continue;
+				JustAnotherBossesMod.LOGGER.debug("Advancement {} not available", boss.key, t);
 			}
-			persisted.putByte(WIN_PREFIX + boss.key, (byte) 1);
-			changed = true;
 		}
-		if (changed) {
-			data.put("PlayerPersisted", persisted);
-			PlayerPersistentData.set(player.getUUID(), data);
+	}
+
+	private static boolean won(CompoundTag persisted, String key) {
+		if (persisted == null) return false;
+		return persisted.getByte(WIN_PREFIX + key).map(b -> b == 1).orElse(false);
+	}
+
+	private static boolean ownAdvancementDone(ServerPlayer player, MinecraftServer server, String key) {
+		try {
+			Identifier id = Identifier.fromNamespaceAndPath(ConfigManager.MOD_ID, key);
+			AdvancementHolder holder = server.getAdvancements().get(id);
+			return holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+		} catch (Throwable t) {
+			return false;
 		}
+	}
+
+	/**
+	 * UUIDs a copied world's player files may still be filed under when they do not match this
+	 * player's account: the offline UUID of their name (Horizon singleplayer/Horizon servers) and,
+	 * in singleplayer, the world's saved owner UUID.
+	 */
+	private static List<UUID> legacyUuids(MinecraftServer server, ServerPlayer player) {
+		List<UUID> uuids = new ArrayList<>();
+		String name = player.getScoreboardName();
+		if (name != null && !name.isEmpty()) {
+			UUID offline = UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8));
+			if (!offline.equals(player.getUUID())) uuids.add(offline);
+		}
+		if (server.isSingleplayer()) {
+			try {
+				UUID owner = server.getWorldData().getSinglePlayerUUID();
+				if (owner != null && !owner.equals(player.getUUID()) && !uuids.contains(owner)) uuids.add(owner);
+			} catch (Throwable ignored) {
+			}
+		}
+		return uuids;
+	}
+
+	private static int mergeLegacyPersisted(MinecraftServer server, UUID legacyUuid, CompoundTag persisted,
+			Set<Path> checked) {
+		int added = 0;
+		Path dataDir = server.getWorldPath(LevelResource.PLAYER_DATA_DIR);
+		Path oldDir = server.getWorldPath(LevelResource.PLAYER_OLD_DATA_DIR);
+		Path root = server.getWorldPath(LevelResource.ROOT);
+		String name = legacyUuid.toString();
+		Path[] candidates = {
+			dataDir.resolve(name + ".dat"),
+			dataDir.resolve(name + ".dat_old"),
+			oldDir.resolve(name + ".dat"),
+			root.resolve("playerdata").resolve(name + ".dat")
+		};
+		for (Path path : candidates) {
+			if (path == null) continue;
+			if (!checked.add(path.toAbsolutePath().normalize())) continue;
+			added += mergeLegacyDataFile(path, persisted);
+		}
+		return added;
+	}
+
+	private static List<Path> findCopiedPlayerFiles(MinecraftServer server, UUID uuid, Set<Path> checked) {
+		List<Path> found = new ArrayList<>();
+		Path resolved;
+		try {
+			resolved = server.getServerDirectory();
+		} catch (Throwable t) {
+			resolved = server.getWorldPath(LevelResource.ROOT).getParent();
+		}
+		final Path root = resolved;
+		if (root == null) return found;
+		String dat = uuid + ".dat";
+		String datOld = uuid + ".dat_old";
+		String json = uuid + ".json";
+		Set<String> skip = Set.of(
+			"libraries", "mods", "logs", "versions", ".git", "node_modules", "cache", ".fabric",
+			"config", "crash-reports", ".gradle", "region", "entities", "poi", "DIM-1", "DIM1", "dimensions");
+		try {
+			Files.walkFileTree(root, Set.of(), 7, new SimpleFileVisitor<Path>() {
+				@Override
+				public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs) {
+					if (!dir.equals(root) && skip.contains(dir.getFileName().toString())) {
+						return FileVisitResult.SKIP_SUBTREE;
+					}
+					return FileVisitResult.CONTINUE;
+				}
+
+				@Override
+				public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+					if (!attrs.isRegularFile()) return FileVisitResult.CONTINUE;
+					String fileName = file.getFileName().toString();
+					if (!fileName.equals(dat) && !fileName.equals(datOld) && !fileName.equals(json)) {
+						return FileVisitResult.CONTINUE;
+					}
+					Path parent = file.getParent();
+					if (parent == null || parent.getFileName() == null) return FileVisitResult.CONTINUE;
+					String parentName = parent.getFileName().toString();
+					if (fileName.equals(json)) {
+						if (!parentName.equals("advancements")) return FileVisitResult.CONTINUE;
+					} else if (!parentName.equals("data") && !parentName.equals("playerdata") && !parentName.equals("players")) {
+						return FileVisitResult.CONTINUE;
+					}
+					Path key = file.toAbsolutePath().normalize();
+					if (checked.add(key)) found.add(file);
+					return FileVisitResult.CONTINUE;
+				}
+
+				@Override
+				public FileVisitResult visitFileFailed(Path file, IOException exc) {
+					return FileVisitResult.CONTINUE;
+				}
+			});
+		} catch (Throwable ignored) {
+		}
+		return found;
+	}
+
+	static int mergeLegacyDataFile(Path path, CompoundTag persisted) {
+		if (path == null || persisted == null || !Files.isRegularFile(path)) return 0;
+		try {
+			CompoundTag tag = NbtIo.readCompressed(path, NbtAccounter.unlimitedHeap());
+			return mergeLegacyWins(tag.getCompound("NeoForgeData"), persisted)
+				+ mergeLegacyWins(tag.getCompound(PlayerPersistentData.KEY), persisted);
+		} catch (Throwable t) {
+			return 0;
+		}
+	}
+
+	private static int mergeLegacyWins(java.util.Optional<CompoundTag> container, CompoundTag persisted) {
+		if (container.isEmpty()) return 0;
+		CompoundTag source = container.get().getCompound("PlayerPersisted").orElse(null);
+		if (source == null) return 0;
+		int added = 0;
+		for (String key : source.keySet()) {
+			if (!key.startsWith(WIN_PREFIX)) continue;
+			if (!source.getByte(key).map(b -> b == 1).orElse(false)) continue;
+			if (persisted.getByte(key).map(b -> b == 1).orElse(false)) continue;
+			persisted.putByte(key, (byte) 1);
+			added++;
+		}
+		return added;
+	}
+
+	private static Set<String> legacyDoneAdvancements(MinecraftServer server, UUID legacyUuid, Set<Path> checked) {
+		Set<String> done = new LinkedHashSet<>();
+		try {
+			Path dir = server.getWorldPath(LevelResource.PLAYER_ADVANCEMENTS_DIR);
+			Path file = dir.resolve(legacyUuid + ".json");
+			if (checked.add(file.toAbsolutePath().normalize())) {
+				done.addAll(readLegacyAdvancements(file));
+			}
+			Path oldFile = server.getWorldPath(LevelResource.ROOT).resolve("advancements").resolve(legacyUuid + ".json");
+			if (checked.add(oldFile.toAbsolutePath().normalize())) {
+				done.addAll(readLegacyAdvancements(oldFile));
+			}
+		} catch (Throwable ignored) {
+		}
+		return done;
+	}
+
+	static Set<String> readLegacyAdvancements(Path file) {
+		Set<String> done = new LinkedHashSet<>();
+		try {
+			if (file == null || !Files.isRegularFile(file)) return done;
+			JsonElement root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8));
+			if (!root.isJsonObject()) return done;
+			String prefix = ConfigManager.MOD_ID + ":";
+			for (Map.Entry<String, JsonElement> entry : root.getAsJsonObject().entrySet()) {
+				String id = entry.getKey();
+				if (!id.startsWith(prefix)) continue;
+				JsonElement node = entry.getValue();
+				if (node == null || !node.isJsonObject()) continue;
+				JsonElement flag = node.getAsJsonObject().get("done");
+				if (flag == null || !flag.isJsonPrimitive() || !flag.getAsJsonPrimitive().isBoolean() || !flag.getAsBoolean()) continue;
+				String key = id.substring(prefix.length());
+				if (ROOT.equals(key) || SOULS_POWER.equals(key)) continue;
+				done.add(key);
+			}
+		} catch (Throwable ignored) {
+		}
+		return done;
 	}
 
 	public static void hurt(String key, int playerId) {
